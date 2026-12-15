@@ -398,10 +398,10 @@ function uListen(){
     res.innerHTML=(ok?'<b class="good">Bagus! Terdengar benar.</b>':'<b class="bad">Belum cocok.</b> Dengar contoh, lalu coba lagi pelan-pelan.')+`<br>Terdengar: “${alts[0]||'-'}”`;
   };
   rc.onerror=e=>{
-    const m={'not-allowed':'Izin mikrofon ditolak. Izinkan mikrofon di pengaturan peramban.','service-not-allowed':'Izin mikrofon ditolak. Izinkan mikrofon di pengaturan peramban.','network':'Penilaian otomatis butuh internet di peramban ini. Pakai Rekam & bandingkan (bisa offline).','no-speech':'Suara tidak terdengar. Coba lagi lebih dekat ke mikrofon.'};
+    const m={'not-allowed':'Izin mikrofon ditolak. Izinkan mikrofon di pengaturan peramban.','service-not-allowed':'Izin mikrofon ditolak. Izinkan mikrofon di pengaturan peramban.','network':'Penilaian otomatis butuh internet di peramban ini. Pakai Rekam & bandingkan (bisa offline).','aborted':'Penilaian suara terhenti. Tutup aplikasi, buka lagi, lalu izinkan mikrofon. Jika tetap begini, buka lewat Chrome biasa atau pakai Rekam.','no-speech':'Suara tidak terdengar. Coba lagi lebih dekat ke mikrofon.'};
     res.textContent=m[e.error]||'Penilaian suara gagal ('+e.error+'). Pakai Rekam & bandingkan.';
   };
-  try{rc.start()}catch(e){res.textContent='Mikrofon sedang dipakai. Coba lagi.'}
+  try{speechSynthesis.cancel()}catch(_){}setTimeout(()=>{try{rc.start()}catch(e){res.textContent='Mikrofon sedang dipakai. Coba lagi.'}},500)
 }
 let mr=null,lastAud=null;
 async function uRec(){
@@ -633,10 +633,10 @@ function kListen(i){
     res.innerHTML=head+(miss.length&&best<1?'<br>Belum terdengar: '+miss.join(', '):'')+'<br>Terdengar: “'+(alts[0]||'-')+'”';
   };
   rc.onerror=e=>{
-    const m={'not-allowed':'Izin mikrofon ditolak. Izinkan mikrofon di pengaturan peramban.','service-not-allowed':'Izin mikrofon ditolak. Izinkan mikrofon di pengaturan peramban.','network':'Penilaian otomatis butuh internet di peramban ini. Pakai Rekam untuk membandingkan sendiri.','no-speech':'Suara tidak terdengar. Coba lagi lebih dekat ke mikrofon.'};
+    const m={'not-allowed':'Izin mikrofon ditolak. Izinkan mikrofon di pengaturan peramban.','service-not-allowed':'Izin mikrofon ditolak. Izinkan mikrofon di pengaturan peramban.','network':'Penilaian otomatis butuh internet di peramban ini. Pakai Rekam untuk membandingkan sendiri.','aborted':'Penilaian suara terhenti. Tutup aplikasi, buka lagi, lalu izinkan mikrofon. Jika tetap begini, buka lewat Chrome biasa atau pakai Rekam.','no-speech':'Suara tidak terdengar. Coba lagi lebih dekat ke mikrofon.'};
     res.textContent=m[e.error]||'Penilaian suara gagal ('+e.error+'). Pakai Rekam.';
   };
-  try{rc.start()}catch(e){res.textContent='Mikrofon sedang dipakai. Coba lagi.'}
+  try{speechSynthesis.cancel()}catch(_){}setTimeout(()=>{try{rc.start()}catch(e){res.textContent='Mikrofon sedang dipakai. Coba lagi.'}},500)
 }
 async function kRec(i){
   const res=$('#pres'+i);
