@@ -90,7 +90,7 @@ nav button.on{color:var(--ink);border-top-color:var(--acc)}
 #toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:90%}
 #toast.on{opacity:1}
 .stt{font-size:.85rem;color:var(--mut)}.stt.ok{color:var(--say);font-weight:700}.tg{display:flex;gap:10px;align-items:center;margin:4px 2px 10px;font-size:.92rem}.tg input{width:20px;height:20px}.bk{display:flex;gap:8px;margin-top:6px}.btn:disabled{opacity:.4}.rbox{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-top:18px}.rbox h3{margin:0 0 4px;font-size:1.05rem}
-.ph{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px}.ph .en{font-size:1.2rem;font-weight:800;line-height:1.25}.ph .pr{color:var(--say);font-weight:600;margin:4px 0}.ph .ar{color:var(--mut)}.ph.hid .tx:not(.rv) .en,.ph.hid .tx:not(.rv) .pr{filter:blur(9px);user-select:none}.ph .tx{cursor:pointer}.tag{display:inline-block;font-size:.72rem;background:var(--acc);border-radius:6px;padding:2px 7px;font-weight:700;margin:0 6px 4px 0}.pa{display:flex;gap:6px;margin-top:10px}.pa button{flex:1;border:1.5px solid var(--ink);background:#fff;border-radius:10px;padding:10px 4px;font-size:.88rem;font-weight:600}.pa button.on{background:var(--ink);color:#fff}.pa button.ok{background:var(--good);border-color:var(--say);color:var(--say)}.pa svg{width:18px;height:18px;vertical-align:-4px;margin-right:4px}.pres{font-size:.9rem;margin-top:8px}.pres:empty{display:none}
+.ph{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px}.ph .en{font-size:1.2rem;font-weight:800;line-height:1.25}.ph .pr{color:var(--say);font-weight:600;margin:4px 0}.ph .ar{color:var(--mut)}.ph.hid .tx:not(.rv) .en,.ph.hid .tx:not(.rv) .pr{filter:blur(9px);user-select:none}.ph .tx{cursor:pointer}.tag{display:inline-block;font-size:.72rem;background:var(--acc);border-radius:6px;padding:2px 7px;font-weight:700;margin:0 6px 4px 0}.pa{display:flex;gap:6px;margin-top:10px}.pa button{flex:1;min-width:0;border:1.5px solid var(--ink);background:#fff;border-radius:10px;padding:10px 4px;font-size:.88rem;font-weight:600}.pa button.on{background:var(--ink);color:#fff}.pa button.ok{background:var(--good);border-color:var(--say);color:var(--say)}.pa svg{width:18px;height:18px;vertical-align:-4px;margin-right:4px}.pres{font-size:.9rem;margin-top:8px}.pres:empty{display:none}
 .lvl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.lvl button{border:2px solid var(--line);background:#fff;border-radius:14px;padding:12px 4px;font-weight:800}.lvl button small{display:block;font-weight:500;font-size:.72rem;color:var(--mut)}.lvl button.on{border-color:var(--ink);background:var(--ink);color:#fff}.lvl button.on small{color:#cfe0e3}.lvl button:disabled{opacity:.45}
 .qq{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px;margin:6px 0 10px}.qt{font-size:1.1rem;font-weight:700;line-height:1.35}
 .opts.one{grid-template-columns:1fr}.opts.one .opt,.opt{text-align:left}.opts.one .opt{font-size:1rem;padding:14px}
@@ -98,6 +98,29 @@ nav button.on{color:var(--ink);border-top-color:var(--acc)}
 .prog{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:8px}.prog i{display:block;height:100%;background:var(--say)}
 .btn.pri[disabled]{opacity:.4}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
+
+nav button{font-size:.76rem;padding:14px 2px 12px}
+.hbtn.ic{padding:6px 10px;display:grid;place-items:center}
+.sbar{display:flex;gap:8px;margin-bottom:8px}.sbar .btn{flex:none;padding:10px 12px}
+#sq{flex:1;min-width:0;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+.sadd{grid-column:1;margin-top:4px}
+.ctb{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.nt{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 8px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
+.nt.dn{opacity:.6}
+.nt .en{font-size:1.15rem}.nt .en i{color:var(--say);font-style:normal;font-weight:600}
+.nt .x{font-size:.9rem;font-weight:600}
+.nt .ar{color:var(--mut);padding:0;border:0;font-size:.95rem}
+.nt .sp{grid-column:2;grid-row:1/4;width:42px;height:42px}
+.nt .nb{grid-column:1/3;display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.bl:not(.rv){filter:blur(8px);user-select:none;cursor:pointer}
+.bd{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--acc);color:var(--ink);font-size:.7rem;line-height:18px;font-weight:800}
+.chips.wr{flex-wrap:wrap;overflow:visible}
+.lst{display:flex;gap:8px;margin:6px 0}.lst select{flex:1;min-width:0;padding:10px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+dialog{width:min(90vw,400px);border:2px solid var(--ink);border-radius:18px;padding:20px 18px 14px;background:#fff;color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog h2{font-size:1.25rem;margin:0 0 10px}
+dialog input{width:100%;font-size:1.1rem;padding:12px;border:1.5px solid var(--line);border-radius:12px;margin-top:6px}
+dialog .dg{display:flex;flex-direction:row-reverse;gap:10px;margin-top:16px}
 </style>
 </head>
 <body>
@@ -106,6 +129,7 @@ nav button.on{color:var(--ink);border-top-color:var(--acc)}
   <h1>Latih Inggris<small>Kata kerja, percakapan, kosakata, dan latihan</small></h1>
   <button class="hbtn" id="hc" onclick="go('b');B.t='belum';rB()" aria-label="Lihat yang belum hafal">Hafal 0/500</button>
   <button class="hbtn" id="rate" onclick="cyc()">Suara: Normal</button>
+  <button class="hbtn ic" id="srch" onclick="openS()" aria-label="Cari kata"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
 </header>
 <div id="mode" role="group" aria-label="Pilih materi"><button data-m="v" onclick="setMode('v')">Kata Kerja<small>500 verb · V1 V2 V3</small></button><button data-m="k" onclick="setMode('k')">Percakapan<small>491 kalimat · 21 topik</small></button><button data-m="w" onclick="setMode('w')">Kosakata<small>500 kata · 5 kategori</small></button><button data-m="l" onclick="setMode('l')">Latihan<small>Soal ABCD · Esai · Listening</small></button></div>
 </div>
@@ -123,6 +147,8 @@ nav button.on{color:var(--ink);border-top-color:var(--acc)}
   <section id="s-q"><div id="qOut"></div></section>
   <section id="s-e"><div id="eOut"></div></section>
   <section id="s-n"><div id="nOut"></div></section>
+  <section id="s-s"><div id="sOut"></div></section>
+  <section id="s-c"><div id="cOut"></div><input type="file" id="ntf" accept="application/json,.json" hidden onchange="nImport(this.files[0]);this.value=''"></section>
   <section id="s-g" class="g">
     <h3>Cara membaca e dan æ (ejaan Sunda)</h3>
     <p class="note">Cara baca memakai ejaan Indonesia/Sunda dan mengikuti American English yang umum. Huruf besar = suku kata yang ditekan.</p>
@@ -242,6 +268,7 @@ nav button.on{color:var(--ink);border-top-color:var(--acc)}
   <button data-t="d" data-m="v" onclick="go('d')">Dengar</button>
   <button data-t="u" data-m="v" onclick="go('u')">Ucap</button>
   <button data-t="r" data-m="v" onclick="go('r')">Rekam</button>
+  <button data-t="c" data-m="vkwl" onclick="go('c')">Catatan</button>
   <button data-t="k" data-m="k" onclick="go('k')">Percakapan</button>
   <button data-t="w" data-m="w" onclick="go('w')">Kosakata</button>
   <button data-t="q" data-m="l" onclick="go('q')">Soal ABCD</button>
@@ -292,10 +319,10 @@ function tog(n){if(store[n])delete store[n];else store[n]=1;save();hdr();if(cur=
 
 /* tab */
 function go(t){
-  cur=t;stopAuto();stopAud();kStopAll();if(t!=='r'&&t!=='k')rRelease();if('bdur'.includes(t))M='v';else if(t==='k')M='k';else if('qen'.includes(t))M='l';else if(t==='w')M='w';try{localStorage.setItem('latihverbmode',M)}catch(e){}applyMode();if(t!=='r')$('#rOut').innerHTML='';if(t!=='k')$('#kOut').innerHTML='';if((t==='g'||t==='x')&&M==='l')M='v';
+  NP=false;cur=t;stopAuto();stopAud();kStopAll();if(t!=='r'&&t!=='k')rRelease();if('bdur'.includes(t))M='v';else if(t==='k')M='k';else if('qen'.includes(t))M='l';else if(t==='w')M='w';try{localStorage.setItem('latihverbmode',M)}catch(e){}applyMode();if(t!=='r')$('#rOut').innerHTML='';if(t!=='k')$('#kOut').innerHTML='';if((t==='g'||t==='x')&&M==='l')M='v';
   document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='s-'+t));
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
-  if(t==='b')rB();if(t==='d')rD();if(t==='u')rU();if(t==='r')rR();if(t==='k')rK();if('qen'.includes(t))rZ(t);if(t==='w')rW();
+  if(t==='b')rB();if(t==='d')rD();if(t==='u')rU();if(t==='r')rR();if(t==='k')rK();if('qen'.includes(t))rZ(t);if(t==='w')rW();if(t==='s')rS();if(t==='c')rC();
   window.scrollTo(0,0);
 }
 const chipsL=(cur,fn)=>['Semua',...A].map(x=>`<button class="chip${cur===x?' on':''}" data-l="${x}" onclick="${fn}(this.dataset.l)">${x}</button>`).join('');
@@ -314,7 +341,7 @@ function setBT(x){B.t=x;B.i=0;rB()}
 function bStep(d){B.i=(B.i+d+B.list.length)%B.list.length;rB();window.scrollTo(0,0)}
 function openCard(n){B.v='k';B.i=Math.max(0,B.list.findIndex(r=>r.n===n));rB();window.scrollTo(0,0)}
 function card(r){
-  return `<article class="card"><div class="ct"><span>No. ${r.n} · ${B.i+1} dari ${B.list.length}${r.irr?'<span class="badge">tak beraturan</span>':''}</span><button class="mini${store[r.n]?' ok':''}" onclick="tog(${r.n})">${store[r.n]?'✓ Hafal':'Tandai hafal'}</button></div>`
+  return `<article class="card"><div class="ct"><span>No. ${r.n} · ${B.i+1} dari ${B.list.length}${r.irr?'<span class="badge">tak beraturan</span>':''}</span><span class="ctb">${nBtn('v:'+r.n,'mini')}<button class="mini${store[r.n]?' ok':''}" onclick="tog(${r.n})">${store[r.n]?'✓ Hafal':'Tandai hafal'}</button></span></div>`
   +F(r).map(([w,p],k)=>`<div class="frm${k?'':' v1'}"><div class="lab">V${k+1} ${['bentuk dasar','bentuk lampau','past participle'][k]}</div><div class="wd${r.irr&&k?' irr':''}">${w}</div><div class="pr">(${p})</div><button class="sp" onclick="sayF(${r.n},${k})" aria-label="Dengar V${k+1}">${SPK}</button></div>`).join('')
   +`<div class="ar">${r.id}</div></article>`;
 }
@@ -443,7 +470,7 @@ function rU(){
   const L=pool(U.l);if(U.i>=L.length)U.i=0;
   const r=L[U.i],[w,p]=F(r)[U.f];
   $('#uOut').innerHTML=sel(U,'uSet',false)
-  +`<article class="card"><div class="ct"><span>${U.i+1} dari ${L.length} · V${U.f+1}</span><button class="mini${store[r.n]?' ok':''}" onclick="tog(${r.n})">${store[r.n]?'✓ Hafal':'Tandai hafal'}</button></div><div class="say-w${r.irr&&U.f?' irr':''}">${w}</div><span class="pr">(${p})</span><div class="ar">${r.id}</div></article>`
+  +`<article class="card"><div class="ct"><span>${U.i+1} dari ${L.length} · V${U.f+1}</span><span class="ctb">${nBtn('v:'+r.n,'mini')}<button class="mini${store[r.n]?' ok':''}" onclick="tog(${r.n})">${store[r.n]?'✓ Hafal':'Tandai hafal'}</button></span></div><div class="say-w${r.irr&&U.f?' irr':''}">${w}</div><span class="pr">(${p})</span><div class="ar">${r.id}</div></article>`
   +`<div class="acts"><button class="btn" onclick="uHear()">Dengar contoh</button>${SR?'<button class="btn pri" onclick="uListen()">Ucapkan</button>':''}<button class="btn" id="rec" onclick="uRec()">Rekam &amp; bandingkan</button></div>`
   +`<div id="uRes" class="res">${SR?'Ketuk “Ucapkan” untuk dinilai otomatis, atau “Rekam & bandingkan” untuk membandingkan sendiri.':'Penilaian otomatis tidak tersedia di peramban ini. Pakai “Rekam & bandingkan”.'}</div>`
   +`<div class="nav2"><button class="btn" onclick="uStep(-1)">‹ Sebelumnya</button><button class="btn" onclick="uRand()">Acak</button><button class="btn" onclick="uStep(1)">Berikutnya ›</button></div>`;
@@ -688,7 +715,7 @@ function rK(){
   h+=`<button class="btn pri" id="kAllBtn" onclick="kAll()" style="width:100%;margin:2px 0 10px">Putar semua</button>`;
   h+=sb.rows.map((r,i)=>{
     const has=have.has(hk(r.en));
-    return `<div class="ph${K.hide?' hid':''}">${r.sit?`<span class="tag">${r.sit}</span>`:''}${r.spk?`<span class="tag">${r.spk}</span>`:''}<div class="tx" onclick="this.classList.toggle('rv')"><div class="en">${r.en}</div><div class="pr">${r.pr}</div></div><div class="ar">${r.ar}</div><div class="pa"><button class="on" onclick="kPlay(${i})">${SPK}Dengar</button>${SR?`<button onclick="kListen(${i})">Ucapkan</button>`:''}<button id="kr${i}" class="${has?'ok':''}" onclick="kRec(${i})">${has?'✓ Rekam ulang':'Rekam'}</button></div><div class="pres" id="pres${i}"></div></div>`;
+    return `<div class="ph${K.hide?' hid':''}">${r.sit?`<span class="tag">${r.sit}</span>`:''}${r.spk?`<span class="tag">${r.spk}</span>`:''}<div class="tx" onclick="this.classList.toggle('rv')"><div class="en">${r.en}</div><div class="pr">${r.pr}</div></div><div class="ar">${r.ar}</div><div class="pa"><button class="on" onclick="kPlay(${i})">${SPK}Dengar</button>${SR?`<button onclick="kListen(${i})">Ucapkan</button>`:''}<button id="kr${i}" class="${has?'ok':''}" onclick="kRec(${i})">${has?'✓ Rekam ulang':'Rekam'}</button>${/^\(/.test(r.en)?'':nBtn('k:'+K.s+'.'+T+'.'+i,'')}</div><div class="pres" id="pres${i}"></div></div>`;
   }).join('');
   if(S.note)h+=`<p class="note">${S.note}</p>`;
   h+='<div style="margin-top:16px">'+micBox()+bkBox()+'</div>';
@@ -995,7 +1022,7 @@ function wList(){
   return items.filter(r=>(r.en+' '+r.ar).toLowerCase().includes(q));
 }
 function wRow(r){
-  return `<div class="row" style="cursor:default"><div class="rw"><b>${r.en}</b></div><div class="r2" style="color:var(--say)">${r.pr}</div><div class="ar2">${r.ar}</div><button class="sp" onclick='say(${JSON.stringify(r.en)})' aria-label="Dengar">${SPK}</button></div>`;
+  return `<div class="row" style="cursor:default"><div class="rw"><b>${r.en}</b></div><div class="r2" style="color:var(--say)">${r.pr}</div><div class="ar2">${r.ar}</div><div class="sadd">${nBtn('w:'+W.c+'.'+WD[W.c].items.indexOf(r),'mini')}</div><button class="sp" onclick="nSay('w:${W.c}.${WD[W.c].items.indexOf(r)}')" aria-label="Dengar">${SPK}</button></div>`;
 }
 function rW(){
   const L=wList();
@@ -1006,6 +1033,209 @@ function rW(){
     +(L.length?`<p class="cnt">${L.length} hasil</p>`+L.map(wRow).join(''):'<p class="empty">Tidak ada yang cocok. Coba kata lain.</p>');
 }
 
+
+/* PENCARIAN & CATATAN */
+const nrm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
+const TL={v:'Kata kerja',w:'Kosakata',k:'Kalimat'};
+let SXI=null;
+function sIndex(){
+  if(SXI)return SXI;SXI=[];
+  V.forEach(r=>SXI.push({ref:'v:'+r.n,t:'v',en:r.v1,pr:r.p1,ar:r.id,x:r.v2+' · '+r.v3,nen:nrm(r.v1+' '+r.v2+' '+r.v3),nar:nrm(r.id)}));
+  WD.forEach((c,ci)=>c.items.forEach((r,ii)=>SXI.push({ref:'w:'+ci+'.'+ii,t:'w',en:r.en,pr:r.pr,ar:r.ar,x:c.t,nen:nrm(r.en),nar:nrm(r.ar)})));
+  PH.forEach(p=>SXI.push({ref:'k:'+p.ti+'.'+p.si+'.'+p.ri,t:'k',en:p.en,pr:p.pr,ar:p.ar,x:'',nen:nrm(p.en),nar:nrm(p.ar)}));
+  return SXI;
+}
+function refItem(ref){
+  if(typeof ref!=='string'||ref[1]!==':')return null;
+  const t=ref[0],k=ref.slice(2).split('.').map(Number);
+  if(t==='v'){const r=byN(k[0]);return r?{t,ref,en:r.v1,pr:r.p1,ar:r.id,x:r.v2+' · '+r.v3,r}:null}
+  if(t==='w'){const c=WD[k[0]],r=c&&c.items[k[1]];return r?{t,ref,en:r.en,pr:r.pr,ar:r.ar,x:c.t}:null}
+  if(t==='k'){const a=KS[k[0]],b=a&&a.subs[k[1]],r=b&&b.rows[k[2]];return r?{t,ref,en:r.en,pr:r.pr,ar:r.ar,x:''}:null}
+  return null;
+}
+function nSay(ref){
+  NP=false;setPlayBtn();const it=refItem(ref);if(!it)return;
+  if(it.t==='v')speakForms(it.r,[0,1,2]);else speakPhr([{key:hk(it.en),text:it.en}]);
+}
+function nSeq(its){const a=[];its.forEach(it=>{if(it.t==='v')[0,1,2].forEach(k=>a.push({key:it.r.n+'-'+k,text:spoken(it.r,k)}));else a.push({key:hk(it.en),text:it.en})});return a}
+
+/* kotak isian buatan sendiri (tanpa tulisan alamat situs) */
+function kotak(judul,o={}){return new Promise(ok=>{
+  const d=document.createElement('dialog'),isi=o.isi!==undefined;
+  d.innerHTML=`<form method="dialog"><h2>${esc(judul)}</h2>${o.ket?`<p class="note">${esc(o.ket)}</p>`:''}${isi?`<input value="${esc(o.isi)}" placeholder="${esc(o.contoh||'')}" autocomplete="off" maxlength="50">`:''}<div class="dg"><button class="btn pri" value="ya">${o.oke||'Oke'}</button>${o.info?'':'<button class="btn" value="">Batal</button>'}</div></form>`;
+  document.body.appendChild(d);
+  d.addEventListener('close',()=>{const v=d.returnValue==='ya'?(isi?d.querySelector('input').value.trim():true):null;d.remove();ok(v)});
+  d.showModal();
+})}
+
+/* data catatan */
+let NT={act:'',actDay:'',view:'full',hideDone:0,loop:0,lists:[]},NP=false;
+try{const o=JSON.parse(localStorage.getItem('latihverbcatatan')||'null');if(o&&Array.isArray(o.lists))NT=Object.assign(NT,o)}catch(e){}
+const dkey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],HRN=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const dLabel=k=>{const[y,m,d]=k.split('-').map(Number);return HRN[new Date(y,m-1,d).getDay()]+', '+d+' '+BLN[m-1]+' '+y};
+function nSave(){try{localStorage.setItem('latihverbcatatan',JSON.stringify(NT))}catch(e){}}
+NT.lists=NT.lists.filter(l=>l&&Array.isArray(l.items));NT.lists.forEach(l=>{l.items=l.items.filter(i=>i&&refItem(i.ref))});NT.lists=NT.lists.filter(l=>!l.day||l.day===dkey()||l.items.length);
+function nToday(){const k=dkey();let l=NT.lists.find(x=>x.day===k);if(!l){l={id:'d'+k,day:k,name:'',items:[]};NT.lists.unshift(l)}return l}
+function nAct(){
+  const t=dkey();if(NT.actDay!==t){NT.act='';NT.actDay=t}
+  let l=NT.lists.find(x=>x.id===NT.act);if(!l){l=nToday();NT.act=l.id}return l;
+}
+const nName=l=>l.name||(l.day===dkey()?'Hari ini · '+dLabel(l.day):l.day?dLabel(l.day):'Tanpa nama');
+const nHas=ref=>nAct().items.some(i=>i.ref===ref);
+const nBtn=(ref,cls)=>{const on=nHas(ref);return `<button class="${cls}${on?' ok':''}" data-nr="${ref}" onclick="event.stopPropagation();nAdd('${ref}')">${on?'✓ Di catatan':'＋ Catatan'}</button>`};
+function nMark(ref){const on=nHas(ref);document.querySelectorAll('[data-nr="'+ref+'"]').forEach(b=>{b.classList.toggle('ok',on);b.textContent=on?'✓ Di catatan':'＋ Catatan'})}
+function nBadge(){const b=document.querySelector('nav button[data-t="c"]');if(!b)return;const n=nAct().items.filter(i=>!i.done).length;b.innerHTML='Catatan'+(n?' <span class="bd">'+n+'</span>':'')}
+function nAdd(ref){
+  const l=nAct(),i=l.items.findIndex(x=>x.ref===ref);
+  if(i>=0){l.items.splice(i,1);toast('Dihapus dari “'+nName(l)+'”')}
+  else{l.items.push({ref,done:0});toast('Ditambahkan ke “'+nName(l)+'”')}
+  nSave();nMark(ref);nBadge();
+}
+const nItems=l=>l.items.map((i,ix)=>{const it=refItem(i.ref);return it&&Object.assign({},it,{done:i.done,ix})}).filter(Boolean);
+
+/* pencarian */
+const SQ={q:'',f:'all',n:40};
+let prevT='b';
+function openS(){if(cur!=='s')prevT=cur;go('s');setTimeout(()=>{const q=$('#sq');if(q){q.focus();q.select()}},60)}
+const STOPW=new Set(['akan','yang','dan','dari','untuk','dengan','pada','saya','kamu','anda','apa','ada','atau','ini','itu','kita','kami','mau','bisa','sudah']);
+let NVS=null;
+function nvocab(){
+  if(NVS)return NVS;NVS=new Set();const pre=['meng','meny','mem','men','me','ber','ter','di','pe','per','ke','se'];
+  sIndex().forEach(e=>e.nar.split(' ').forEach(w=>{if(w.length<3)return;NVS.add(w);pre.forEach(x=>{if(w.startsWith(x)&&w.length-x.length>=3)NVS.add(w.slice(x.length))})}));
+  return NVS;
+}
+function stems(q){
+  if(q.includes(' ')||q.length<5)return[];
+  const o=new Set(),pre=['meng','meny','mem','men','me','ber','ter','di','pe','per','ke','se'],suf=['kan','an','i'];
+  for(const a of ['',...pre.filter(x=>q.startsWith(x))])for(const b of ['',...suf.filter(x=>q.endsWith(x))]){
+    const w=q.slice(a.length,q.length-b.length);if(w.length<4||w===q)continue;
+    const add=x=>{if(x.length>=4&&!STOPW.has(x)&&nvocab().has(x))o.add(x)};
+    add(w);if(a==='meny'||a==='peny')add('s'+w);if(a==='meng'||a==='peng')add('k'+w);if(a==='mem'||a==='pem')add('p'+w);if(a==='men'||a==='pen')add('t'+w);
+  }
+  return[...o];
+}
+function sFind(){
+  const q=nrm(SQ.q);if(!q)return[];
+  let r=sScan(q,0);
+  if(r.length<5){const seen=new Set(r.map(e=>e.ref));for(const st of stems(q))sScan(st,-8).forEach(e=>{if(!seen.has(e.ref)){seen.add(e.ref);r.push(e)}})}
+  return r;
+}
+function sScan(q,pen){
+  const tk=q.split(' ');const out=[];
+  for(const e of sIndex()){
+    const hay=e.nar+' '+e.nen;
+    if(!tk.every(t=>hay.includes(t)))continue;
+    let sc=0;const aw=e.nar.split(' ');
+    if(e.nar===q||e.nen===q)sc+=100;
+    if(tk.every(t=>aw.includes(t)))sc+=40;else if(tk.every(t=>aw.some(w=>w.startsWith(t))))sc+=25;
+    if(e.nar.startsWith(q))sc+=15;
+    if(e.nen.startsWith(q))sc+=10;
+    if(tk.every(t=>e.nen.split(' ').includes(t)))sc+=30;
+    sc+=pen;
+    sc-=Math.min(e.nar.length+e.nen.length,120)/20;
+    sc+=e.t==='v'?3:e.t==='w'?2:0;
+    out.push({e,sc});
+  }
+  return out.sort((a,b)=>b.sc-a.sc).map(x=>x.e);
+}
+function sSet(k,v){SQ[k]=v;if(k==='f')SQ.n=40;sRes()}
+function sMore(){SQ.n+=40;sRes()}
+function sType(v){SQ.q=v;SQ.n=40;sRes()}
+function sCard(e){
+  return `<div class="row" style="cursor:default"><div class="rw"><b>${esc(e.en)}</b> <i>(${esc(e.pr)})</i></div><div class="r2"><span class="tag">${TL[e.t]}</span>${esc(e.x)}</div><div class="ar2">${esc(e.ar)}</div><div class="sadd">${nBtn(e.ref,'mini')}</div><button class="sp" onclick="nSay('${e.ref}')" aria-label="Dengar ${esc(e.en)}">${SPK}</button></div>`;
+}
+function sRes(){
+  const box=$('#sRes');if(!box)return;
+  const q=nrm(SQ.q);
+  if(!q){box.innerHTML=`<p class="note">Ketik arti dalam bahasa Indonesia untuk menemukan kata Inggrisnya. Pencarian mencakup ${V.length} kata kerja, ${WD.reduce((a,c)=>a+c.items.length,0)} kosakata, dan ${PH.length} kalimat percakapan. Kata Inggris juga bisa dicari.</p><div class="chips">${['makan','pergi','terima kasih','bertanya','senang','selamat pagi'].map(x=>`<button class="chip" onclick="document.getElementById('sq').value='${x}';sType('${x}')">${x}</button>`).join('')}</div>`;return}
+  const all=sFind(),cnt={v:0,w:0,k:0};all.forEach(e=>cnt[e.t]++);
+  const L=SQ.f==='all'?all:all.filter(e=>e.t===SQ.f);
+  let h=`<div class="chips wr">${[['all','Semua',all.length],['v','Kata kerja',cnt.v],['w','Kosakata',cnt.w],['k','Kalimat',cnt.k]].map(([k,t,n])=>`<button class="chip${SQ.f===k?' on':''}" onclick="sSet('f','${k}')">${t} ${n}</button>`).join('')}</div>`;
+  if(!L.length)h+=`<p class="empty">Tidak ada yang cocok untuk “${esc(SQ.q)}”. Coba kata dasarnya saja, misalnya “makan” bukan “memakan”.</p>`;
+  else{h+=`<p class="cnt">${L.length} hasil. Ketuk ＋ Catatan untuk menyimpan ke daftar hafalan.</p>`+L.slice(0,SQ.n).map(sCard).join('');
+    if(L.length>SQ.n)h+=`<button class="btn" style="width:100%;margin:4px 0 10px" onclick="sMore()">Tampilkan lebih banyak (${L.length-SQ.n})</button>`}
+  box.innerHTML=h;
+}
+function rS(){
+  $('#sOut').innerHTML=`<div class="sbar"><button class="btn" onclick="go(prevT)">‹ Kembali</button><input id="sq" type="search" placeholder="Cari arti Indonesia, mis. makan" value="${esc(SQ.q)}" oninput="SQ.q=this.value;SQ.n=40;sRes()" autocomplete="off"></div><div id="sRes"></div>`;
+  sRes();
+}
+
+/* menu Catatan */
+function setPlayBtn(){const b=$('#nPlay');if(b)b.textContent=NP?'Berhenti':'Putar semua'}
+function nStop(){NP=false;tok++;stopAud();if('speechSynthesis' in window)speechSynthesis.cancel();setPlayBtn()}
+function nPlay(){
+  if(NP){nStop();return}
+  const l=nAct(),its=nItems(l).filter(x=>!(NT.hideDone&&x.done));
+  if(!its.length){toast('Catatan masih kosong.');return}
+  NP=true;setPlayBtn();
+  const run=()=>speakPhr(nSeq(its),()=>{if(NP&&NT.loop)setTimeout(()=>{if(NP)run()},1200);else{NP=false;setPlayBtn()}});
+  run();
+}
+function nSet(k,v){NT[k]=v;nSave();rC()}
+function nPick(id){NT.act=id;NT.actDay=dkey();nSave();rC();nBadge()}
+function nDone(ix){const l=nAct();if(l.items[ix]){l.items[ix].done=l.items[ix].done?0:1;nSave();rC();nBadge()}}
+function nDel(ix){const l=nAct(),it=l.items[ix];if(!it)return;l.items.splice(ix,1);nSave();nMark(it.ref);rC();nBadge()}
+function nMove(ix,d){
+  const l=nAct(),vis=nItems(l).filter(x=>!(NT.hideDone&&x.done)).map(x=>x.ix),pos=vis.indexOf(ix),to=vis[pos+d];
+  if(to===undefined)return;[l.items[ix],l.items[to]]=[l.items[to],l.items[ix]];nSave();rC();
+}
+function nShuffle(){const l=nAct();l.items=shuf(l.items);nSave();rC();toast('Urutan diacak')}
+async function nNew(){
+  const v=await kotak('Daftar baru',{isi:'',contoh:'Contoh: Kata kerja minggu ini'});if(!v)return;
+  const l={id:'c'+Date.now().toString(36),day:'',name:v,items:[]};NT.lists.push(l);NT.act=l.id;NT.actDay=dkey();nSave();rC();nBadge();
+}
+async function nRename(){
+  const l=nAct(),v=await kotak('Ubah nama daftar',{isi:l.name||(l.day?'':nName(l)),contoh:l.day?'Kosongkan untuk memakai tanggal':''});
+  if(v===null)return;if(!v&&!l.day){return}l.name=v;nSave();rC();
+}
+async function nRemoveList(){
+  const l=nAct();if(!await kotak('Hapus daftar ini?',{ket:'“'+nName(l)+'” dan '+l.items.length+' isinya akan dihapus.',oke:'Hapus'}))return;
+  NT.lists=NT.lists.filter(x=>x!==l);NT.act='';nSave();rC();nBadge();
+}
+function nCarry(){
+  const l=nAct(),t=nToday();if(l===t)return;let n=0;
+  l.items.forEach(i=>{if(!i.done&&!t.items.some(x=>x.ref===i.ref)){t.items.push({ref:i.ref,done:0});n++}});
+  NT.act=t.id;NT.actDay=dkey();nSave();rC();nBadge();toast(n+' kata dibawa ke “Hari ini”');
+}
+function nExport(){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'latih-inggris-catatan',v:1,lists:NT.lists})],{type:'application/json'}));
+  a.download='catatan-latih-inggris.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+async function nImport(f){
+  if(!f)return;
+  try{
+    const o=JSON.parse(await f.text());if(!o||o.app!=='latih-inggris-catatan'||!Array.isArray(o.lists))throw 0;
+    let n=0;
+    o.lists.forEach(x=>{
+      if(!x||typeof x.id!=='string'||!/^[a-z0-9-]{1,24}$/i.test(x.id)||!Array.isArray(x.items))return;
+      const day=/^\d{4}-\d{2}-\d{2}$/.test(x.day||'')?x.day:'',name=String(x.name||'').slice(0,50);
+      const items=x.items.filter(i=>i&&refItem(i.ref)).map(i=>({ref:i.ref,done:i.done?1:0}));
+      let l=NT.lists.find(y=>y.id===x.id);
+      if(!l){l={id:x.id,day,name,items:[]};NT.lists.push(l)}
+      items.forEach(i=>{const e=l.items.find(y=>y.ref===i.ref);if(e){e.done=e.done||i.done}else{l.items.push(i);n++}});
+    });
+    nSave();rC();nBadge();toast('Catatan dipulihkan ('+n+' kata baru)');
+  }catch(e){toast('Berkas catatan tidak valid')}
+}
+function rC(){
+  const l=nAct(),all=nItems(l),show=NT.hideDone?all.filter(x=>!x.done):all,hf=NT.view==='en',ha=NT.view==='ar',t=dkey();
+  const order=[...NT.lists].sort((a,b)=>{const k=x=>x.day===t?0:!x.day?1:2;return k(a)-k(b)||(k(a)===2?(a.day<b.day?1:-1):0)});
+  const done=all.filter(x=>x.done).length;
+  let h=`<div class="lst"><select onchange="nPick(this.value)" aria-label="Pilih daftar">${order.map(x=>`<option value="${x.id}"${x===l?' selected':''}>${esc(nName(x))} (${x.items.length})</option>`).join('')}</select></div>`;
+  h+=`<div class="chips wr"><button class="chip alt" onclick="nNew()">＋ Daftar baru</button><button class="chip alt" onclick="nRename()">Ubah nama</button><button class="chip alt" onclick="nRemoveList()">Hapus daftar</button></div>`;
+  h+=`<p class="note">${all.length} kata · ${done} hafal. Kata baru yang kamu tambahkan dari menu lain masuk ke daftar ini. Tambahkan lewat tombol ＋ Catatan atau lewat pencarian 🔍.</p>`;
+  h+=`<div class="chips wr">${[['full','Lengkap'],['ar','Tutup arti'],['en','Tutup Inggris']].map(([k,tx])=>`<button class="chip${NT.view===k?' on':''}" onclick="nSet('view','${k}')">${tx}</button>`).join('')}<button class="chip alt${NT.hideDone?' on':''}" onclick="nSet('hideDone',${NT.hideDone?0:1})">Sembunyikan yang hafal</button><button class="chip alt${NT.loop?' on':''}" onclick="nSet('loop',${NT.loop?0:1})">Ulang terus</button></div>`;
+  h+=`<div class="nav2"><button class="btn pri" id="nPlay" onclick="nPlay()">${NP?'Berhenti':'Putar semua'}</button><button class="btn" onclick="nShuffle()">Acak urutan</button></div>`;
+  if(l.day!==t&&all.some(x=>!x.done))h+=`<button class="btn" style="width:100%;margin:0 0 10px" onclick="nCarry()">Bawa yang belum hafal ke hari ini (${all.filter(x=>!x.done).length})</button>`;
+  if(!all.length)h+=`<p class="empty">Catatan masih kosong.<br>Ketuk 🔍 di atas, cari kata, lalu ketuk ＋ Catatan.</p>`;
+  else if(!show.length)h+=`<p class="empty">Semua kata sudah hafal. 🎉</p>`;
+  h+=show.map(x=>`<div class="nt${x.done?' dn':''}"><div class="en${hf?' bl':''}" onclick="this.classList.toggle('rv')"><b>${esc(x.en)}</b> <i>(${esc(x.pr)})</i></div>${x.t==='v'?`<div class="x">${esc(x.x)}</div>`:''}<div class="ar${ha?' bl':''}" onclick="this.classList.toggle('rv')">${esc(x.ar)}</div><button class="sp" onclick="nSay('${x.ref}')" aria-label="Dengar ${esc(x.en)}">${SPK}</button><div class="nb"><button class="mini${x.done?' ok':''}" onclick="nDone(${x.ix})">${x.done?'✓ Hafal':'Tandai hafal'}</button><button class="mini" onclick="nMove(${x.ix},-1)" aria-label="Naik">↑</button><button class="mini" onclick="nMove(${x.ix},1)" aria-label="Turun">↓</button><button class="mini" onclick="nDel(${x.ix})">Hapus</button></div></div>`).join('');
+  h+=`<div class="rbox" style="margin-top:14px"><h3>Cadangan catatan</h3><p class="note">Catatan tersimpan di peramban HP ini dan jalan tanpa internet. Simpan cadangan agar tidak hilang, atau untuk memindahkan ke HP lain.</p><div class="bk"><button class="btn" onclick="nExport()">Simpan cadangan</button><button class="btn" onclick="$('#ntf').click()">Pulihkan</button></div></div>`;
+  $('#cOut').innerHTML=h;
+}
+
 function setMode(m){M=m;go(m==='k'?'k':m==='l'?'q':m==='w'?'w':'b')}
 function applyMode(){
   document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===M));
@@ -1014,7 +1244,7 @@ function applyMode(){
 }
 const bkBox=()=>`<div class="rbox"><h3>Cadangan suara</h3><p class="note">Rekaman tersimpan di peramban pada perangkat ini. Simpan cadangan agar tidak hilang saat data peramban dihapus, atau untuk memindahkan ke HP lain.</p><div class="bk"><button class="btn" onclick="bkExport()">Simpan cadangan</button><button class="btn" onclick="$('#bkf').click()">Pulihkan cadangan</button></div></div>`;
 if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>{};
-go(M==='k'?'k':M==='l'?'q':M==='w'?'w':'b');dbOpen();
+nBadge();go(M==='k'?'k':M==='l'?'q':M==='w'?'w':'b');dbOpen();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
 </script>
 </body>
