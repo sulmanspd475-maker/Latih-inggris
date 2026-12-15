@@ -1236,6 +1236,19 @@ function rC(){
   $('#cOut').innerHTML=h;
 }
 
+/* jaga posisi geser baris chip (huruf A–Z, topik) saat tampilan digambar ulang */
+document.addEventListener('click',e=>{
+  const ch=e.target.closest&&e.target.closest('.chips');if(!ch)return;
+  const sec=ch.closest('section');if(!sec)return;
+  const i=[...sec.querySelectorAll('.chips')].indexOf(ch),sl=ch.scrollLeft,id=sec.id;
+  setTimeout(()=>{
+    const c2=[...document.querySelectorAll('#'+id+' .chips')][i];if(!c2)return;
+    c2.scrollLeft=sl;
+    const on=c2.querySelector('.chip.on');
+    if(on){const l=on.offsetLeft-c2.offsetLeft,r=l+on.offsetWidth;
+      if(l<c2.scrollLeft+8)c2.scrollLeft=Math.max(0,l-16);else if(r>c2.scrollLeft+c2.clientWidth-8)c2.scrollLeft=r-c2.clientWidth+16}
+  },0);
+},true);
 function setMode(m){M=m;go(m==='k'?'k':m==='l'?'q':m==='w'?'w':'b')}
 function applyMode(){
   document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===M));
