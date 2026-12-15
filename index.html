@@ -379,6 +379,21 @@ function autoPlay(){
 /* UCAP */
 const U={l:'Semua',f:0,i:0};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let curRc=null;
+function newSR(){try{if(curRc)curRc.abort()}catch(_){}const r=new SR();curRc=r;return r}
+function startRC(rc,res){
+ const h=rc.onerror;let tried=false;
+ rc.onerror=e=>{
+  if(curRc!==rc)return;
+  if(!tried&&(e.error==='aborted'||e.error==='audio-capture')){tried=true;res.textContent='Mencoba lagi otomatis…';
+   setTimeout(()=>{const r2=newSR();r2.lang=rc.lang;r2.maxAlternatives=5;r2.interimResults=false;r2.onresult=rc.onresult;r2.onerror=x=>{if(curRc===r2)h(x)};r2.onend=()=>{if(curRc===r2)curRc=null};
+    try{r2.start()}catch(_){h(e)}},900);return}
+  h(e)};
+ rc.onend=()=>{if(curRc===rc)curRc=null};
+ try{speechSynthesis.cancel()}catch(_){}
+ setTimeout(()=>{try{rc.start()}catch(e){res.textContent='Mikrofon sedang dipakai. Coba lagi.'}},500)}
+function micReset(){try{if(curRc)curRc.abort()}catch(_){}curRc=null;try{speechSynthesis.cancel()}catch(_){}try{if(mr&&mr.state==='recording')mr.stop()}catch(_){}
+ const r=$('#mcRes');if(r)r.innerHTML='<b class="good">Suara disetel ulang.</b> Silakan coba Ucapkan lagi, tanpa perlu menutup aplikasi.';micStatus()}
 function uSet(k,v){U[k]=v;if(k==='l')U.i=0;rU()}
 function uStep(d){const n=pool(U.l).length;U.i=(U.i+d+n)%n;rU()}
 function uRand(){U.i=rnd(pool(U.l).length);rU()}
@@ -390,7 +405,7 @@ function targets(r,k){
 }
 function uListen(){
   const r=uCur(),t=targets(r,U.f),res=$('#uRes');
-  const rc=new SR();rc.lang='en-US';rc.maxAlternatives=5;rc.interimResults=false;
+  const rc=newSR();rc.lang='en-US';rc.maxAlternatives=5;rc.interimResults=false;
   res.textContent='Mendengarkan… ucapkan kata sekarang.';
   rc.onresult=e=>{
     const alts=[...e.results[0]].map(a=>a.transcript.toLowerCase().replace(/[^a-z' ]/g,'').trim());
@@ -401,7 +416,7 @@ function uListen(){
     const m={'not-allowed':'Izin mikrofon ditolak. Izinkan mikrofon di pengaturan peramban.','service-not-allowed':'Izin mikrofon ditolak. Izinkan mikrofon di pengaturan peramban.','network':'Penilaian otomatis butuh internet di peramban ini. Pakai Rekam & bandingkan (bisa offline).','aborted':'Penilaian suara terhenti. Tutup aplikasi, buka lagi, lalu izinkan mikrofon. Jika tetap begini, buka lewat Chrome biasa atau pakai Rekam.','no-speech':'Suara tidak terdengar. Coba lagi lebih dekat ke mikrofon.'};
     res.textContent=m[e.error]||'Penilaian suara gagal ('+e.error+'). Pakai Rekam & bandingkan.';
   };
-  try{speechSynthesis.cancel()}catch(_){}setTimeout(()=>{try{rc.start()}catch(e){res.textContent='Mikrofon sedang dipakai. Coba lagi.'}},500)
+  startRC(rc,res)
 }
 let mr=null,lastAud=null;
 async function uRec(){
@@ -433,6 +448,7 @@ function rU(){
   +`<div id="uRes" class="res">${SR?'Ketuk “Ucapkan” untuk dinilai otomatis, atau “Rekam & bandingkan” untuk membandingkan sendiri.':'Penilaian otomatis tidak tersedia di peramban ini. Pakai “Rekam & bandingkan”.'}</div>`
   +`<div class="nav2"><button class="btn" onclick="uStep(-1)">‹ Sebelumnya</button><button class="btn" onclick="uRand()">Acak</button><button class="btn" onclick="uStep(1)">Berikutnya ›</button></div>`;
   hdr();
+  $('#uOut').insertAdjacentHTML('beforeend',micBox());micStatus();
 }
 
 /* SUARA SAYA (disimpan di perangkat, bisa offline) */
@@ -529,7 +545,7 @@ async function bkImport(f){
     toast(n+' rekaman dipulihkan');rR();
   }catch(e){toast('Berkas cadangan tidak valid')}
 }
-const micBox=()=>`<div class="rbox" style="margin:0 0 12px"><h3>Izin mikrofon</h3><p class="note" id="mcSt">Memeriksa…</p><div class="bk"><button class="btn pri" onclick="micCheck()">Izinkan &amp; cek mikrofon</button></div><div id="mcRes" class="note" style="margin-top:8px"></div></div>`;
+const micBox=()=>`<div class="rbox" style="margin:0 0 12px"><h3>Izin mikrofon</h3><p class="note" id="mcSt">Memeriksa…</p><div class="bk"><button class="btn pri" onclick="micCheck()">Izinkan &amp; cek mikrofon</button><button class="btn" onclick="micReset()">Setel ulang suara</button></div><details class="note" style="margin-top:8px"><summary><b>Izin tetap ditolak? Buka manual</b></summary>Pengaturan HP → Aplikasi → Latih Inggris (atau Chrome) → Izin → Mikrofon → Izinkan.<br>Atau di Chrome: ketuk ⋮ → Info → Setelan situs → Mikrofon → Izinkan. Lalu tutup dan buka lagi aplikasinya.</details><div id="mcRes" class="note" style="margin-top:8px"></div></div>`;
 function micHelp(e){
   const n=e&&e.name;
   if(n==='insecure')return '<b class="bad">Mikrofon diblokir oleh cara membuka file ini.</b> Peramban hanya mengizinkan mikrofon jika file dibuka lewat Chrome biasa, bukan langsung dari WhatsApp, pratinjau, atau aplikasi File.<br>1) Buka Chrome, ketik di kolom alamat <code style="word-break:break-all">file:///storage/emulated/0/Download/latih-verb-500.html</code> (sesuaikan lokasi file).<br>2) Atau pakai tombol “Rekam pakai perekam HP” di menu Rekam pada mode Kata Kerja, tidak butuh izin mikrofon.';
@@ -620,7 +636,7 @@ function kListen(i){
   const r=kRows()[i],res=$('#pres'+i);
   const norm=s=>s.toLowerCase().replace(/[^a-z' ]/g,' ').split(/\s+/).filter(Boolean);
   const targets=r.en.split(/\s\/\s/).map(norm).filter(x=>x.length);
-  const rc=new SR();rc.lang='en-US';rc.maxAlternatives=5;rc.interimResults=false;
+  const rc=newSR();rc.lang='en-US';rc.maxAlternatives=5;rc.interimResults=false;
   res.textContent='Mendengarkan… ucapkan kalimat sekarang.';
   rc.onresult=e=>{
     const alts=[...e.results[0]].map(a=>a.transcript);
@@ -636,7 +652,7 @@ function kListen(i){
     const m={'not-allowed':'Izin mikrofon ditolak. Izinkan mikrofon di pengaturan peramban.','service-not-allowed':'Izin mikrofon ditolak. Izinkan mikrofon di pengaturan peramban.','network':'Penilaian otomatis butuh internet di peramban ini. Pakai Rekam untuk membandingkan sendiri.','aborted':'Penilaian suara terhenti. Tutup aplikasi, buka lagi, lalu izinkan mikrofon. Jika tetap begini, buka lewat Chrome biasa atau pakai Rekam.','no-speech':'Suara tidak terdengar. Coba lagi lebih dekat ke mikrofon.'};
     res.textContent=m[e.error]||'Penilaian suara gagal ('+e.error+'). Pakai Rekam.';
   };
-  try{speechSynthesis.cancel()}catch(_){}setTimeout(()=>{try{rc.start()}catch(e){res.textContent='Mikrofon sedang dipakai. Coba lagi.'}},500)
+  startRC(rc,res)
 }
 async function kRec(i){
   const res=$('#pres'+i);
