@@ -166,6 +166,13 @@ details.mdt>summary small{color:var(--mut);font-weight:500}
 .pkcd.on{background:#e3f4ea;border-color:#9fd1b2}
 .pkcd i{font-style:normal;font-weight:800;flex:none}
 @media(max-width:480px){#mode button{flex:1 1 22%;font-size:.86rem;padding:9px 2px}}
+
+.hfs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.hfs div{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center;font-size:.72rem;color:var(--mut);line-height:1.2}
+.hfs b{display:block;font-size:1.3rem;color:var(--ink)}
+.hfch{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.hfch .chip{white-space:normal;text-align:left;max-width:100%;line-height:1.25;padding:8px 12px}
+.hfar{font-size:1.35rem;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
 #pOut .chip{white-space:normal;text-align:left;max-width:100%;line-height:1.25;padding:8px 12px}
 .rcb.rec{background:var(--irr)!important;border-color:var(--irr)!important;color:#fff!important;animation:rcp 1.2s infinite}
 
@@ -197,7 +204,7 @@ details.mdt>summary small{color:var(--mut);font-weight:500}
   <button class="hbtn" id="rate" onclick="cyc()">Suara: Normal</button>
   <button class="hbtn ic" id="srch" onclick="openS()" aria-label="Cari kata"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
 </header>
-<div id="mode" role="group" aria-label="Pilih materi"><button data-m="v" onclick="setMode('v')">Kata Kerja<small>500 verb · V1 V2 V3</small></button><button data-m="k" onclick="setMode('k')">Percakapan<small>491 kalimat · 21 topik</small></button><button data-m="w" onclick="setMode('w')">Kosakata<small>500 kata · 5 kategori</small></button><button data-m="l" onclick="setMode('l')">Latihan<small>Soal ABCD · Esai · Listening</small></button><button data-m="m" onclick="setMode('m')">Materi<small>1.600+ kalimat · grammar · kata</small></button><button data-m="p" onclick="setMode('p')">Main peran<small>Percakapan dengan suara</small></button><button data-m="z" onclick="setMode('z')">Paket<small>Belajar harian 60 / 90 hari</small></button></div>
+<div id="mode" role="group" aria-label="Pilih materi"><button data-m="v" onclick="setMode('v')">Kata Kerja<small>500 verb · V1 V2 V3</small></button><button data-m="k" onclick="setMode('k')">Percakapan<small>491 kalimat · 21 topik</small></button><button data-m="w" onclick="setMode('w')">Kosakata<small>500 kata · 5 kategori</small></button><button data-m="l" onclick="setMode('l')">Latihan<small>Soal ABCD · Esai · Listening</small></button><button data-m="m" onclick="setMode('m')">Materi<small>1.600+ kalimat · grammar · kata</small></button><button data-m="p" onclick="setMode('p')">Main peran<small>Percakapan dengan suara</small></button><button data-m="h" onclick="setMode('h')">Hafalan<small>5 kalimat sehari</small></button><button data-m="z" onclick="setMode('z')">Paket<small>Belajar harian 60 / 90 hari</small></button></div>
 </div>
 <main>
   <section id="s-b" class="on">
@@ -216,6 +223,7 @@ details.mdt>summary small{color:var(--mut);font-weight:500}
   <section id="s-m"><div class="pkbar" id="pkbM"></div><div id="mOut"></div></section>
   <section id="s-p"><div class="pkbar" id="pkbP"></div><div id="pOut"></div></section>
   <section id="s-z"><div id="zOut"></div></section>
+  <section id="s-h"><div id="hOut"></div></section>
   <section id="s-s"><div class="pkbar" id="pkbS"></div><div id="sOut"></div></section>
   <section id="s-c"><div id="cOut"></div><input type="file" id="ntf" accept="application/json,.json" hidden onchange="nImport(this.files[0]);this.value=''"></section>
   <section id="s-g" class="g">
@@ -338,16 +346,17 @@ details.mdt>summary small{color:var(--mut);font-weight:500}
   <button data-t="u" data-m="v" onclick="go('u')">Ucap</button>
   <button data-t="r" data-m="v" onclick="go('r')">Rekam</button>
   <button data-t="m" data-m="m" onclick="go('m')">Materi</button>
+  <button data-t="h" data-m="h" onclick="go('h')">Hafalan</button>
   <button data-t="z" data-m="z" onclick="go('z')">Paket</button>
   <button data-t="p" data-m="p" onclick="go('p')">Peran</button>
-  <button data-t="c" data-m="vkwlmpz" onclick="go('c')">Catatan</button>
+  <button data-t="c" data-m="vkwlmpzh" onclick="go('c')">Catatan</button>
   <button data-t="k" data-m="k" onclick="go('k')">Percakapan</button>
   <button data-t="w" data-m="w" onclick="go('w')">Kosakata</button>
   <button data-t="q" data-m="l" onclick="go('q')">Soal ABCD</button>
   <button data-t="e" data-m="l" onclick="go('e')">Esai</button>
   <button data-t="n" data-m="l" onclick="go('n')">Listening</button>
-  <button data-t="g" data-m="vkwmpz" onclick="go('g')">Cara baca</button>
-  <button data-t="x" data-m="vkwmz" onclick="go('x')">Tensis</button>
+  <button data-t="g" data-m="vkwmpzh" onclick="go('g')">Cara baca</button>
+  <button data-t="x" data-m="vkwmzh" onclick="go('x')">Tensis</button>
 </nav>
 <div id="toast" role="status"></div>
 <script>
@@ -361,7 +370,7 @@ const rnd=n=>Math.floor(Math.random()*n);
 const pool=l=>V.filter(r=>l==='Semua'||r.v1[0].toUpperCase()===l);
 let store={};try{store=JSON.parse(localStorage.getItem('latihverb')||'{}')}catch(e){}
 function save(){try{localStorage.setItem('latihverb',JSON.stringify(store))}catch(e){}}
-let cur='b',tt,M='v';try{const _m=localStorage.getItem('latihverbmode');M=_m==='k'||_m==='l'||_m==='m'||_m==='p'||_m==='z'?_m:'v'}catch(e){}
+let cur='b',tt,M='v';try{const _m=localStorage.getItem('latihverbmode');M=_m==='k'||_m==='l'||_m==='m'||_m==='p'||_m==='z'||_m==='h'?_m:'v'}catch(e){}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)}
 function hdr(){$('#hc').textContent='Hafal '+Object.keys(store).length+'/'+V.length}
 
@@ -391,10 +400,10 @@ function tog(n){if(store[n])delete store[n];else store[n]=1;save();hdr();if(cur=
 
 /* tab */
 function go(t){
-  rpHalt();rcAbort();NP=false;cur=t;stopAuto();stopAud();kStopAll();if(t!=='r'&&t!=='k')rRelease();if('bdur'.includes(t))M='v';else if(t==='k')M='k';else if('qen'.includes(t))M='l';else if(t==='w')M='w';else if(t==='m')M='m';else if(t==='p')M='p';else if(t==='z')M='z';try{localStorage.setItem('latihverbmode',M)}catch(e){}applyMode();if(t!=='r')$('#rOut').innerHTML='';if(t!=='k')$('#kOut').innerHTML='';if((t==='g'||t==='x')&&M==='l')M='v';
+  rpHalt();rcAbort();NP=false;cur=t;stopAuto();stopAud();kStopAll();if(t!=='r'&&t!=='k')rRelease();if('bdur'.includes(t))M='v';else if(t==='k')M='k';else if('qen'.includes(t))M='l';else if(t==='w')M='w';else if(t==='m')M='m';else if(t==='p')M='p';else if(t==='z')M='z';else if(t==='h')M='h';try{localStorage.setItem('latihverbmode',M)}catch(e){}applyMode();if(t!=='r')$('#rOut').innerHTML='';if(t!=='k')$('#kOut').innerHTML='';if((t==='g'||t==='x')&&M==='l')M='v';
   document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='s-'+t));
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
-  if(t==='b')rB();if(t==='d')rD();if(t==='u')rU();if(t==='r')rR();if(t==='k')rK();if('qen'.includes(t))rZ(t);if(t==='w')rW();if(t==='m')rM();if(t==='p'){RP.sc=null;RP.cj=null;RP.role=null;rP()}if(t==='z')rZ();pkSync(t);if(t==='s')rS();if(t==='c')rC();
+  if(t==='b')rB();if(t==='d')rD();if(t==='u')rU();if(t==='r')rR();if(t==='k')rK();if('qen'.includes(t))rZ(t);if(t==='w')rW();if(t==='m')rM();if(t==='p'){RP.sc=null;RP.cj=null;RP.role=null;rP()}if(t==='z')rPk();if(t==='h')rHf();pkSync(t);if(t==='s')rS();if(t==='c')rC();
   window.scrollTo(0,0);
 }
 const chipsL=(cur,fn)=>['Semua',...A].map(x=>`<button class="chip${cur===x?' on':''}" data-l="${x}" onclick="${fn}(this.dataset.l)">${x}</button>`).join('');
@@ -1419,7 +1428,7 @@ try{const o=JSON.parse(localStorage.getItem('latihverbpaket')||'{}');if(o.done&&
 const pkSave=()=>{try{localStorage.setItem('latihverbpaket',JSON.stringify({done:PK.done,cando:PK.cando,cando2:PK.cando2,n:PK.n}))}catch(e){}};
 const pkDoneN=()=>Object.keys(PK.done).filter(k=>PK.done[k]&&+k>=1&&+k<=PN()).length;
 const pkNext=()=>{const d=PLAN.slice(0,PN()).find(x=>!PK.done[x.d]);return d?d.d:PN()};
-function pkSetN(n){PK.n=n===90?90:60;pkSave();PK.v='home';rZ();window.scrollTo(0,0)}
+function pkSetN(n){PK.n=n===90?90:60;pkSave();PK.v='home';rPk();window.scrollTo(0,0)}
 const pkKind={learn:'',practice:'🗣',review:'🔁',final:'🏁'};
 function pkSync(t){
   const on=!!PKR&&(t==='m'||t==='p'||t==='s');
@@ -1427,10 +1436,10 @@ function pkSync(t){
   ['#pkbM','#pkbP','#pkbS'].forEach(q=>{const e=$(q);if(e)e.innerHTML=h});
 }
 function pkBack(){const d=PKR?PKR.d:PK.d;PKR=null;PK.v='day';PK.d=d;go('z');window.scrollTo(0,0)}
-function pkOpen(d){PK.v='day';PK.d=d;PK.t=null;rZ();window.scrollTo(0,0)}
-function pkHome(){PK.v='home';PK.t=null;rZ();window.scrollTo(0,0)}
-function pkToggle(){const d=PK.d;if(PK.done[d])delete PK.done[d];else{PK.done[d]=Date.now();toast('Hari '+d+' selesai 🎉')}pkSave();rZ()}
-function pkCan(i){const c=PLAN[PK.d-1]&&PLAN[PK.d-1].cd===2?PK.cando2:PK.cando;if(c[i])delete c[i];else c[i]=1;pkSave();rZ()}
+function pkOpen(d){PK.v='day';PK.d=d;PK.t=null;rPk();window.scrollTo(0,0)}
+function pkHome(){PK.v='home';PK.t=null;rPk();window.scrollTo(0,0)}
+function pkToggle(){const d=PK.d;if(PK.done[d])delete PK.done[d];else{PK.done[d]=Date.now();toast('Hari '+d+' selesai 🎉')}pkSave();rPk()}
+function pkCan(i){const c=PLAN[PK.d-1]&&PLAN[PK.d-1].cd===2?PK.cando2:PK.cando;if(c[i])delete c[i];else c[i]=1;pkSave();rPk()}
 function pkAct(i){
   const day=PLAN[PK.d-1],a=day&&day.a[i];if(!a)return;
   if(a.a==='tens'){go('x');return}
@@ -1447,7 +1456,7 @@ function pkSec(t,refs,open){
   if(ok.length>80)return `<p class="note"><b>${esc(t)}</b>: ${ok.length} butir. Terlalu banyak untuk ditampilkan; semuanya diuji acak lewat Tes mini.</p>`;
   return `<details class="mdt"${open===false?'':' open'}><summary>${esc(t)} <small>· ${ok.length}</small></summary>${pkRows(ok)}</details>`;
 }
-function rZ(){
+function rPk(){
   const o=$('#zOut');if(!o)return;
   if(PK.v==='test'&&PK.t){pkTestView();return}
   if(PK.v==='day'&&PLAN[PK.d-1]&&PK.d<=PN()){pkDayView();return}
@@ -1495,7 +1504,7 @@ function pkTestStart(refs){
   const d=PLAN[PK.d-1];let r=(refs||pkPool(d)).filter(x=>refItem(x));
   r=shuf(r.slice()).slice(0,40);
   if(!r.length){toast('Belum ada kartu untuk dites');return}
-  PK.t={refs:r,i:0,bad:[],ok:0,show:false,all:r.length};PK.v='test';rZ();window.scrollTo(0,0);
+  PK.t={refs:r,i:0,bad:[],ok:0,show:false,all:r.length};PK.v='test';rPk();window.scrollTo(0,0);
 }
 function pkShow(){if(PK.t){PK.t.show=true;pkTestView()}}
 function pkAns(ok){
@@ -1530,6 +1539,111 @@ function pkSaveBad(){
   t.bad.forEach(ref=>{if(!l.items.some(x=>x.ref===ref)){l.items.push({ref,done:0});n++}});
   nSave();nBadge();t.bad.forEach(nMark);
   toast(n?n+' ditambahkan ke “'+nName(l)+'”':'Semuanya sudah ada di Catatan');
+}
+
+
+/* HAFALAN HARIAN (5 KALIMAT) */
+const HFK='latihverbhaf';
+const HF={items:{},sel:[],streak:{last:'',n:0},days:{},v:'home'};
+let HS=null,HFT=null;
+try{const o=JSON.parse(localStorage.getItem(HFK)||'{}');if(o.items&&typeof o.items==='object')HF.items=o.items;if(Array.isArray(o.sel))HF.sel=o.sel.filter(x=>typeof x==='string');if(o.streak&&typeof o.streak==='object')HF.streak={last:String(o.streak.last||''),n:+o.streak.n||0};if(o.days&&typeof o.days==='object')HF.days=o.days}catch(e){}
+const hfSave=()=>{try{localStorage.setItem(HFK,JSON.stringify({items:HF.items,sel:HF.sel,streak:HF.streak,days:HF.days}))}catch(e){}};
+const HFI=[1,3,7,14,30,60];
+const hfDay=t=>{const d=new Date(t===undefined?Date.now():t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function hfTopics(){
+  if(HFT)return HFT;const T=[],seen=new Set();
+  const add=(k,t,refs)=>{const r=[];refs.forEach(x=>{const e=refItem(x);if(!e||!e.en)return;const h=e.en.trim().toLowerCase();if(seen.has(h))return;seen.add(h);r.push(x)});if(r.length)T.push({k,t,refs:r})};
+  KS.forEach((t,ti)=>{const refs=[];t.subs.forEach((sb,si)=>sb.rows.forEach((_,ri)=>refs.push('k:'+ti+'.'+si+'.'+ri)));add('k'+ti,t.t.replace(/^\d+\.\s*/,''),refs)});
+  [[0,'Kalimat Tongkrongan'],[1,'Kalimat Tanya'],[7,'Profesi: RS, tani, tukang'],[4,'Olahraga'],[5,'Beladiri']].forEach(([di,n])=>{const refs=[];if(!MT[di])return;MT[di].b.forEach((b,bi)=>{if(b[0]==='s')b[3].forEach((_,ri)=>refs.push('m:'+di+'.'+bi+'.'+ri))});add('m'+di,n,refs)});
+  HFT=T;return T;
+}
+function hfSel(){const T=hfTopics(),s=HF.sel.filter(k=>T.some(t=>t.k===k));return s.length?T.filter(t=>s.includes(t.k)):T}
+function hfNew(n){const out=[];for(const t of hfSel())for(const r of t.refs){if(!HF.items[r]){out.push(r);if(out.length>=n)return out}}return out}
+function hfDue(){const now=Date.now();return Object.keys(HF.items).filter(r=>HF.items[r].d<=now&&refItem(r)).sort((a,b)=>HF.items[a].d-HF.items[b].d)}
+function hfStats(){let know=0,mast=0;Object.keys(HF.items).forEach(r=>{const b=HF.items[r].b;if(b>=1)know++;if(b>=4)mast++});return{know,mast,due:hfDue().length,today:HF.days[hfDay()]||0}}
+function hfTog(k){const i=HF.sel.indexOf(k);if(i>=0)HF.sel.splice(i,1);else HF.sel.push(k);hfSave();rHf()}
+function hfAllTop(){HF.sel=[];hfSave();rHf()}
+function hfStart(kind){
+  let refs;
+  if(kind==='new'){
+    refs=hfNew(5);if(!refs.length){toast('Semua kalimat di topik ini sudah dipelajari. Pilih topik lain atau ulangi.');return}
+    const now=Date.now();refs.forEach(r=>{HF.items[r]={b:0,d:now}});hfSave();
+  }else{refs=hfDue().slice(0,10);if(!refs.length){toast('Belum ada yang perlu diulang');return}}
+  HS={kind,refs,i:0,ph:kind==='new'?'learn':'test',order:kind==='new'?refs.slice():shuf(refs),show:false,bad:[],ok:0,tot:0};
+  HF.v='sess';rHf();window.scrollTo(0,0);if(HS.ph==='learn')hfSay(refs[0]);
+}
+function hfSay(ref){try{nSay(ref)}catch(e){}}
+function hfExit(){stopAud();HS=null;HF.v='home';rHf();window.scrollTo(0,0)}
+function hfNext(){
+  if(!HS||HS.ph!=='learn')return;
+  HS.i++;
+  if(HS.i>=HS.order.length){HS.ph='test';HS.order=shuf(HS.refs);HS.i=0;HS.show=false;stopAud()}
+  rHf();window.scrollTo(0,0);
+  if(HS.ph==='learn')hfSay(HS.order[HS.i]);
+}
+function hfShow(){if(!HS||HS.ph!=='test'||HS.show)return;HS.show=true;rHf();hfSay(HS.order[HS.i])}
+function hfAns(ok){
+  if(!HS||HS.ph!=='test'||!HS.show)return;
+  const r=HS.order[HS.i],it=HF.items[r]||(HF.items[r]={b:0,d:0}),now=Date.now();
+  HS.tot++;
+  if(ok){HS.ok++;it.b=Math.min((it.b||0)+1,HFI.length);it.d=now+HFI[it.b-1]*864e5}
+  else{it.b=0;it.d=now+3*36e5;if(!HS.bad.includes(r))HS.bad.push(r)}
+  HS.i++;HS.show=false;stopAud();
+  if(HS.i>=HS.order.length)hfFinish();
+  hfSave();rHf();window.scrollTo(0,0);
+}
+function hfFinish(){
+  HS.ph='done';const t=hfDay();
+  if(!HS.retry)HF.days[t]=(HF.days[t]||0)+HS.order.length;
+  const st=HF.streak;if(st.last!==t){st.n=st.last===hfDay(Date.now()-864e5)?st.n+1:1;st.last=t}
+  const ks=Object.keys(HF.days).sort();while(ks.length>60)delete HF.days[ks.shift()];
+}
+function hfRetry(){if(!HS||!HS.bad.length)return;HS.order=shuf(HS.bad);HS.bad=[];HS.i=0;HS.ok=0;HS.tot=0;HS.ph='test';HS.show=false;HS.retry=1;rHf();window.scrollTo(0,0)}
+function hfSaveBad(){
+  if(!HS)return;const l=nAct();let n=0;
+  (HS.lastBad||HS.bad).forEach(ref=>{if(!l.items.some(x=>x.ref===ref)){l.items.push({ref,done:0});n++}});
+  nSave();nBadge();toast(n?n+' ditambahkan ke “'+nName(l)+'”':'Semuanya sudah ada di Catatan');
+}
+function rHf(){
+  const o=$('#hOut');if(!o)return;
+  if(HF.v==='sess'&&HS){hfSessView();return}
+  HF.v='home';
+  const T=hfTopics(),st=hfStats(),total=T.reduce((a,t)=>a+t.refs.length,0);
+  const today=hfDay(),sn=(HF.streak.last===today||HF.streak.last===hfDay(Date.now()-864e5))?HF.streak.n:0;
+  const nw=hfNew(5).length;
+  let h=`<h2 class="mh3" style="font-size:1.2rem">🗣 Hafalan harian</h2><p class="note">Satu paket = 5 kalimat sehari-hari. Dengar, tirukan, lalu uji dari ingatan. Kalimat yang sudah hafal muncul lagi setelah 1, 3, 7, 14, 30, lalu 60 hari supaya tidak lupa. Cukup 3–5 menit per paket.</p>`
+   +`<div class="hfs"><div><b>🔥 ${sn}</b>hari beruntun</div><div><b>${st.know}</b>sudah hafal</div><div><b>${st.today}</b>kalimat hari ini</div></div>`
+   +`<button class="btn pri" style="width:100%;margin:0 0 8px" onclick="hfStart('new')"${nw?'':' disabled'}>▶ Paket baru (${nw||0} kalimat)</button>`
+   +`<button class="btn" style="width:100%;margin:0 0 12px" onclick="hfStart('rev')"${st.due?'':' disabled'}>🔁 Ulangi yang jatuh tempo (${st.due})</button>`
+   +`<h3 class="mh3">Pilih topik <small>· ${Object.keys(HF.items).length} dari ${total} kalimat sudah dibuka</small></h3><div class="hfch"><button class="chip${HF.sel.length?'':' on'}" onclick="hfAllTop()">Semua topik</button>`
+   +T.map(t=>{const k=t.refs.filter(r=>HF.items[r]).length;return `<button class="chip${HF.sel.includes(t.k)?' on':''}" data-k="${esc(t.k)}" onclick="hfTog(this.dataset.k)">${esc(t.t)} · ${k}/${t.refs.length}</button>`}).join('')+`</div>`
+   +`<p class="note">Tanpa memilih topik, paket diambil berurutan dari awal: kelas, rumah, belanja, bepergian, lalu tongkrongan dan lainnya. Progres tersimpan di HP ini.</p>`;
+  o.innerHTML=h;
+}
+function hfSessView(){
+  const o=$('#hOut'),S=HS;
+  const head=`<div class="mhd"><button class="btn" onclick="hfExit()">‹ Hafalan</button><h2>${S.kind==='new'?'Paket baru':'Ulangi'}</h2></div>`;
+  if(S.ph==='done'){
+    const bad=S.bad.length;S.lastBad=S.bad.slice();
+    const pct=S.tot?Math.round(S.ok/S.tot*100):0;
+    o.innerHTML=head+`<div class="rpsum"><b>${bad?'Sudah bagus, ulangi yang belum 💪':'Mantap, semua hafal! 🎉'}</b><ul style="padding:0;margin:8px 0 0"><li>Hafal: ${S.ok} dari ${S.tot} (${pct}%)</li>${bad?`<li>Belum hafal: ${bad}</li>`:''}</ul></div>`
+     +(bad?`<button class="btn pri" style="width:100%;margin:0 0 8px" onclick="hfRetry()">↻ Ulangi yang belum hafal (${bad})</button><button class="btn" style="width:100%;margin:0 0 8px" onclick="hfSaveBad()">＋ Simpan ke Catatan</button>`:'')
+     +(S.kind==='new'&&hfNew(5).length?`<button class="btn ${bad?'':'pri'}" style="width:100%;margin:0 0 8px" onclick="hfStart('new')">▶ Paket baru berikutnya</button>`:'')
+     +`<button class="btn" style="width:100%" onclick="hfExit()">Selesai</button>`;
+    return;
+  }
+  const ref=S.order[S.i],e=refItem(ref);
+  if(!e){S.i++;if(S.i>=S.order.length){if(S.ph==='learn'){S.ph='test';S.order=shuf(S.refs);S.i=0}else hfFinish()}hfSessView();return}
+  const bar=`<div class="rpinfo">${S.ph==='learn'?'Belajar':'Uji'} · kalimat ${S.i+1} dari ${S.order.length}${S.ph==='test'&&S.retry?' · ulang':''}</div><div class="rpbar"><i style="width:${Math.round(S.i/S.order.length*100)}%"></i></div>`;
+  const spk=`<button class="bsp" style="margin:10px 0 0;width:42px;height:42px" onclick="hfSay(HS.order[HS.i])" aria-label="Dengar">${SPK}</button>`;
+  if(S.ph==='learn'){
+    o.innerHTML=head+bar+`<div class="pkcard"><div class="pkq">${esc(e.en)}${e.pr?`<small>${esc(e.pr)}</small>`:''}</div><div class="pka"><b>${esc(e.ar)}</b></div>${spk}</div>`
+     +`<div class="mrm">Dengarkan, lalu ucapkan keras-keras 3 kali sambil melihat teksnya.</div><button class="btn pri" style="width:100%" onclick="hfNext()">${S.i+1<S.order.length?'Lanjut ›':'Mulai uji dari ingatan ›'}</button>`;
+    return;
+  }
+  o.innerHTML=head+bar+`<div class="pkcard"><div class="hfar">${esc(e.ar)}</div><p class="note" style="margin:8px 0 0">Ucapkan dalam bahasa Inggris dari ingatan, lalu cek jawabannya.</p>`
+   +(S.show?`<div class="pka"><div class="pkq">${esc(e.en)}${e.pr?`<small>${esc(e.pr)}</small>`:''}</div>${spk}</div>`:'')+`</div>`
+   +(S.show?`<div class="nav2"><button class="btn" onclick="hfAns(false)">✗ Belum hafal</button><button class="btn pri" onclick="hfAns(true)">✓ Hafal</button></div>`:`<button class="btn pri" style="width:100%" onclick="hfShow()">Lihat jawaban</button>`);
 }
 
 /* PENCARIAN & CATATAN */
@@ -1750,7 +1864,7 @@ document.addEventListener('click',e=>{
       if(l<c2.scrollLeft+8)c2.scrollLeft=Math.max(0,l-16);else if(r>c2.scrollLeft+c2.clientWidth-8)c2.scrollLeft=r-c2.clientWidth+16}
   },0);
 },true);
-function setMode(m){PKR=null;M=m;go(m==='k'?'k':m==='l'?'q':m==='w'?'w':m==='m'?'m':m==='p'?'p':m==='z'?'z':'b')}
+function setMode(m){PKR=null;M=m;go(m==='k'?'k':m==='l'?'q':m==='w'?'w':m==='m'?'m':m==='p'?'p':m==='z'?'z':m==='h'?'h':'b')}
 function applyMode(){
   document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===M));
   document.querySelectorAll('nav button').forEach(b=>{b.hidden=!b.dataset.m.includes(M)});
@@ -1758,7 +1872,7 @@ function applyMode(){
 }
 const bkBox=()=>`<div class="rbox"><h3>Cadangan suara</h3><p class="note">Rekaman tersimpan di peramban pada perangkat ini. Simpan cadangan agar tidak hilang saat data peramban dihapus, atau untuk memindahkan ke HP lain.</p><div class="bk"><button class="btn" onclick="bkExport()">Simpan cadangan</button><button class="btn" onclick="$('#bkf').click()">Pulihkan cadangan</button></div></div>`;
 if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>{};
-nBadge();go(M==='k'?'k':M==='l'?'q':M==='w'?'w':M==='m'?'m':M==='p'?'p':M==='z'?'z':'b');dbOpen();
+nBadge();go(M==='k'?'k':M==='l'?'q':M==='w'?'w':M==='m'?'m':M==='p'?'p':M==='z'?'z':M==='h'?'h':'b');dbOpen();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
 </script>
 </body>
