@@ -194,6 +194,26 @@ details.mdt>summary small{color:var(--mut);font-weight:500}
 .rpsum{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
 .rpsum li{margin:4px 0;list-style:none}
 #mOut .chip{white-space:normal;text-align:left;max-width:100%;line-height:1.25;padding:8px 12px}
+.ngin{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;background:#fff;color:var(--ink)}
+textarea.ngin{resize:vertical;min-height:56px}
+.ngh{margin:12px 2px 6px;font-size:.9rem}
+.ngtop{display:flex;flex-wrap:wrap;gap:6px 16px;margin:2px 2px 8px;font-size:.85rem}
+.ngtop label{display:flex;gap:6px;align-items:center}.ngtop input{width:18px;height:18px}
+.ngfix{background:#fff7d6;border:1.5px solid #e6c34d;border-radius:14px;padding:9px 12px;margin:-2px 0 8px;max-width:90%;margin-left:auto;overflow-wrap:anywhere}
+.ngfix .who{font-size:.72rem;font-weight:800;color:#7a5b00;display:block;margin-bottom:2px}
+.ngfix b{font-size:1.02rem;line-height:1.3}
+.ngfix .ba{display:block;margin-top:3px;font-size:.9rem;color:var(--mut)}
+.ngfix .acts{margin:6px 0 0}
+.ngerr{background:var(--bad);border-radius:12px;padding:10px 12px;margin:8px 0;overflow-wrap:anywhere}
+.ngerr .btn{margin-top:8px;width:100%;flex:none}
+.ngwarn{background:#fff7d6;border:1.5px solid #e6c34d;border-radius:12px;padding:10px 12px;margin:8px 0}
+.ngwarn .btn{margin-top:8px;width:100%;flex:none}
+.ngbar{margin-top:10px}
+.ngtyp i{color:var(--mut)}
+.rpsum .ba{display:block;margin-top:3px;font-size:.9rem;color:var(--mut)}
+.rpsum b{overflow-wrap:anywhere}
+#oOut .chip{white-space:normal;text-align:left;max-width:100%;line-height:1.25;padding:8px 12px}
+#oOut .chips{flex-wrap:wrap;overflow-x:visible}
 </style>
 </head>
 <body>
@@ -204,7 +224,7 @@ details.mdt>summary small{color:var(--mut);font-weight:500}
   <button class="hbtn" id="rate" onclick="cyc()">Suara: Normal</button>
   <button class="hbtn ic" id="srch" onclick="openS()" aria-label="Cari kata"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
 </header>
-<div id="mode" role="group" aria-label="Pilih materi"><button data-m="v" onclick="setMode('v')">Kata Kerja<small>500 verb · V1 V2 V3</small></button><button data-m="k" onclick="setMode('k')">Percakapan<small>491 kalimat · 21 topik</small></button><button data-m="w" onclick="setMode('w')">Kosakata<small>500 kata · 5 kategori</small></button><button data-m="l" onclick="setMode('l')">Latihan<small>Soal ABCD · Esai · Listening</small></button><button data-m="m" onclick="setMode('m')">Materi<small>1.600+ kalimat · grammar · kata</small></button><button data-m="p" onclick="setMode('p')">Main peran<small>Percakapan dengan suara</small></button><button data-m="h" onclick="setMode('h')">Hafalan<small>5 kalimat sehari</small></button><button data-m="z" onclick="setMode('z')">Paket<small>Belajar harian 60 / 90 hari</small></button></div>
+<div id="mode" role="group" aria-label="Pilih materi"><button data-m="v" onclick="setMode('v')">Kata Kerja<small>500 verb · V1 V2 V3</small></button><button data-m="k" onclick="setMode('k')">Percakapan<small>491 kalimat · 21 topik</small></button><button data-m="w" onclick="setMode('w')">Kosakata<small>500 kata · 5 kategori</small></button><button data-m="l" onclick="setMode('l')">Latihan<small>Soal ABCD · Esai · Listening</small></button><button data-m="m" onclick="setMode('m')">Materi<small>1.600+ kalimat · grammar · kata</small></button><button data-m="p" onclick="setMode('p')">Main peran<small>Percakapan dengan suara</small></button><button data-m="h" onclick="setMode('h')">Hafalan<small>5 kalimat sehari</small></button><button data-m="z" onclick="setMode('z')">Paket<small>Belajar harian 60 / 90 hari</small></button><button data-m="o" onclick="setMode('o')">Ngobrol<small>Bebas dengan AI · online</small></button></div>
 </div>
 <main>
   <section id="s-b" class="on">
@@ -224,6 +244,7 @@ details.mdt>summary small{color:var(--mut);font-weight:500}
   <section id="s-p"><div class="pkbar" id="pkbP"></div><div id="pOut"></div></section>
   <section id="s-z"><div id="zOut"></div></section>
   <section id="s-h"><div id="hOut"></div></section>
+  <section id="s-o"><div id="oOut"></div></section>
   <section id="s-s"><div class="pkbar" id="pkbS"></div><div id="sOut"></div></section>
   <section id="s-c"><div id="cOut"></div><input type="file" id="ntf" accept="application/json,.json" hidden onchange="nImport(this.files[0]);this.value=''"></section>
   <section id="s-g" class="g">
@@ -347,6 +368,7 @@ details.mdt>summary small{color:var(--mut);font-weight:500}
   <button data-t="r" data-m="v" onclick="go('r')">Rekam</button>
   <button data-t="m" data-m="m" onclick="go('m')">Materi</button>
   <button data-t="h" data-m="h" onclick="go('h')">Hafalan</button>
+  <button data-t="o" data-m="o" onclick="go('o')">Ngobrol</button>
   <button data-t="z" data-m="z" onclick="go('z')">Paket</button>
   <button data-t="p" data-m="p" onclick="go('p')">Peran</button>
   <button data-t="c" data-m="vkwlmpzh" onclick="go('c')">Catatan</button>
@@ -370,7 +392,7 @@ const rnd=n=>Math.floor(Math.random()*n);
 const pool=l=>V.filter(r=>l==='Semua'||r.v1[0].toUpperCase()===l);
 let store={};try{store=JSON.parse(localStorage.getItem('latihverb')||'{}')}catch(e){}
 function save(){try{localStorage.setItem('latihverb',JSON.stringify(store))}catch(e){}}
-let cur='b',tt,M='v';try{const _m=localStorage.getItem('latihverbmode');M=_m==='k'||_m==='l'||_m==='m'||_m==='p'||_m==='z'||_m==='h'?_m:'v'}catch(e){}
+let cur='b',tt,M='v';try{const _m=localStorage.getItem('latihverbmode');M=_m==='k'||_m==='l'||_m==='m'||_m==='p'||_m==='z'||_m==='h'||_m==='o'?_m:'v'}catch(e){}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)}
 function hdr(){$('#hc').textContent='Hafal '+Object.keys(store).length+'/'+V.length}
 
@@ -400,10 +422,10 @@ function tog(n){if(store[n])delete store[n];else store[n]=1;save();hdr();if(cur=
 
 /* tab */
 function go(t){
-  rpHalt();rcAbort();NP=false;cur=t;stopAuto();stopAud();kStopAll();if(t!=='r'&&t!=='k')rRelease();if('bdur'.includes(t))M='v';else if(t==='k')M='k';else if('qen'.includes(t))M='l';else if(t==='w')M='w';else if(t==='m')M='m';else if(t==='p')M='p';else if(t==='z')M='z';else if(t==='h')M='h';try{localStorage.setItem('latihverbmode',M)}catch(e){}applyMode();if(t!=='r')$('#rOut').innerHTML='';if(t!=='k')$('#kOut').innerHTML='';if((t==='g'||t==='x')&&M==='l')M='v';
+  rpHalt();rcAbort();ngHalt();NP=false;cur=t;stopAuto();stopAud();kStopAll();if(t!=='r'&&t!=='k')rRelease();if('bdur'.includes(t))M='v';else if(t==='k')M='k';else if('qen'.includes(t))M='l';else if(t==='w')M='w';else if(t==='m')M='m';else if(t==='p')M='p';else if(t==='z')M='z';else if(t==='h')M='h';else if(t==='o')M='o';try{localStorage.setItem('latihverbmode',M)}catch(e){}applyMode();if(t!=='r')$('#rOut').innerHTML='';if(t!=='k')$('#kOut').innerHTML='';if((t==='g'||t==='x')&&M==='l')M='v';
   document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='s-'+t));
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
-  if(t==='b')rB();if(t==='d')rD();if(t==='u')rU();if(t==='r')rR();if(t==='k')rK();if('qen'.includes(t))rZ(t);if(t==='w')rW();if(t==='m')rM();if(t==='p'){RP.sc=null;RP.cj=null;RP.role=null;rP()}if(t==='z')rPk();if(t==='h')rHf();pkSync(t);if(t==='s')rS();if(t==='c')rC();
+  if(t==='b')rB();if(t==='d')rD();if(t==='u')rU();if(t==='r')rR();if(t==='k')rK();if('qen'.includes(t))rZ(t);if(t==='w')rW();if(t==='m')rM();if(t==='p'){RP.sc=null;RP.cj=null;RP.role=null;rP()}if(t==='z')rPk();if(t==='h')rHf();if(t==='o')rO();pkSync(t);if(t==='s')rS();if(t==='c')rC();
   window.scrollTo(0,0);
 }
 const chipsL=(cur,fn)=>['Semua',...A].map(x=>`<button class="chip${cur===x?' on':''}" data-l="${x}" onclick="${fn}(this.dataset.l)">${x}</button>`).join('');
@@ -1864,7 +1886,280 @@ document.addEventListener('click',e=>{
       if(l<c2.scrollLeft+8)c2.scrollLeft=Math.max(0,l-16);else if(r>c2.scrollLeft+c2.clientWidth-8)c2.scrollLeft=r-c2.clientWidth+16}
   },0);
 },true);
-function setMode(m){PKR=null;M=m;go(m==='k'?'k':m==='l'?'q':m==='w'?'w':m==='m'?'m':m==='p'?'p':m==='z'?'z':m==='h'?'h':'b')}
+/* NGOBROL: percakapan bebas dengan AI (Gemini). Butuh internet. Kunci hanya di localStorage perangkat. */
+const NGK='latihverbai',NGF='latihverbkoreksi';
+let NGC={key:'',model:'',level:'b1',auto:1,send:1};
+try{const o=JSON.parse(localStorage.getItem(NGK)||'null');if(o&&typeof o==='object')NGC=Object.assign(NGC,o)}catch(e){}
+NGC.key=typeof NGC.key==='string'?NGC.key:'';NGC.model=typeof NGC.model==='string'?NGC.model:'';
+if(!['a2','b1','b2'].includes(NGC.level))NGC.level='b1';
+let NGX=[];try{const o=JSON.parse(localStorage.getItem(NGF)||'null');if(Array.isArray(o))NGX=o.filter(x=>x&&typeof x.b==='string'&&x.b)}catch(e){}
+const NG={view:'home',who:'me',topic:'',msgs:[],busy:false,tk:0,ctl:null,err:'',models:null,tst:''};
+const NGLV={a2:['Mudah','A2'],b1:['Menengah','B1'],b2:['Lanjut','B2']};
+function ngSaveC(){try{localStorage.setItem(NGK,JSON.stringify(NGC))}catch(e){toast('Pengaturan tidak bisa disimpan di peramban ini.')}}
+function ngSaveX(){NGX=NGX.slice(-150);try{localStorage.setItem(NGF,JSON.stringify(NGX))}catch(e){}}
+const ngRes=t=>{const r=$('#ngRes');if(r&&!RCS)r.textContent=t};
+function ngHalt(){NG.tk++;try{if(NG.ctl)NG.ctl.abort()}catch(_){}NG.ctl=null;NG.busy=false}
+class NgErr extends Error{constructor(m,c){super(m);this.code=c}}
+const ngNorm=s=>String(s).toLowerCase().replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim();
+
+/* ---- panggilan jaringan ---- */
+async function ngFetch(path,body){
+  if(!navigator.onLine)throw new NgErr('Tidak ada internet. Mode Ngobrol butuh online.','off');
+  const ctl=new AbortController();NG.ctl=ctl;let timedOut=false;
+  const to=setTimeout(()=>{timedOut=true;ctl.abort()},30000);
+  let r,j=null;
+  try{
+    r=await fetch('https://generativelanguage.googleapis.com/v1beta/'+path,{method:body?'POST':'GET',headers:Object.assign({'x-goog-api-key':NGC.key},body?{'Content-Type':'application/json'}:{}),body:body?JSON.stringify(body):undefined,signal:ctl.signal});
+    try{j=await r.json()}catch(_){j=null}
+  }catch(e){
+    if(timedOut)throw new NgErr('Koneksi terlalu lama. Periksa sinyal, lalu ketuk Coba lagi.','time');
+    if(ctl.signal.aborted)throw new NgErr('','abort');
+    throw new NgErr('Tidak bisa terhubung ke server Gemini. Periksa internet kamu.','net');
+  }finally{clearTimeout(to);if(NG.ctl===ctl)NG.ctl=null}
+  if(!r.ok){
+    const raw=String(j&&j.error&&j.error.message||'').replace(/\s+/g,' ').slice(0,140),k=' (kode '+r.status+')';
+    if(r.status===400&&/api key|api_key/i.test(raw))throw new NgErr('Kunci API tidak valid. Salin ulang kuncinya di Pengaturan, tanpa spasi.'+k,'key');
+    if(r.status===400)throw new NgErr('Permintaan ditolak oleh Gemini: '+raw+k,'bad');
+    if(r.status===401||r.status===403)throw new NgErr('Kunci ditolak atau tidak punya izin'+(raw?': '+raw:'')+k,'key');
+    if(r.status===404)throw new NgErr('Model tidak ditemukan. Saya akan cari model lain otomatis, ketuk Coba lagi.'+k,'nomodel');
+    if(r.status===429)throw new NgErr('Jatah gratis model ini sedang habis (per menit atau per hari). Tunggu sebentar lalu Coba lagi, atau pilih model lain di Pengaturan.'+k,'quota');
+    if(r.status>=500)throw new NgErr('Server Gemini sedang sibuk. Coba lagi sebentar lagi.'+k,'srv');
+    throw new NgErr('Gemini menolak permintaan'+(raw?': '+raw:'')+k,'bad');
+  }
+  return j||{};
+}
+const ngRank=n=>[/flash/.test(n)?0:1,/preview/.test(n)?1:0,/lite/.test(n)?0:1,/latest$/.test(n)?0:1,-(parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/)||[0,0])[1])||0)];
+function ngSortM(L){return [...L].sort((a,b)=>{const x=ngRank(a),y=ngRank(b);for(let i=0;i<x.length;i++)if(x[i]!==y[i])return x[i]-y[i];return a<b?-1:1})}
+async function ngModels(){
+  const j=await ngFetch('models?pageSize=200');
+  const L=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>String(m.name||'').replace(/^models\//,'')).filter(n=>/^gemini-/.test(n)&&!/image|tts|audio|live|native|embed|robot|computer|vision|exp|customtools|thinking|learnlm/.test(n));
+  return ngSortM([...new Set(L)]);
+}
+
+/* ---- isi permintaan ---- */
+function ngSys(){
+  const lv={a2:'A2 (simple words, very short sentences)',b1:'B1 (everyday vocabulary, clear sentences)',b2:'B2 (natural, richer vocabulary and common idioms)'}[NGC.level]||'B1';
+  return 'You are a friendly, patient English conversation partner for an Indonesian learner at CEFR level '+lv+'. '
+  +(NG.topic?'Topic: '+NG.topic+'. Stay on it, but follow the learner if they change the subject. ':'Topic: anything the learner likes; if they have no idea, suggest an easy everyday topic. ')
+  +'Talk like a real person in a spoken chat: 1 to 3 short sentences, usually ending with a question that keeps the conversation going. Plain text only: no markdown, no emojis, no lists. '
+  +'The learner\'s messages come from speech recognition or typing, so ignore capitalization, punctuation and tiny transcription glitches. '
+  +'Always answer the meaning of what they said, naturally. '
+  +'Check ONLY the learner\'s latest message. If it has a real mistake (grammar, a wrong word, or unnatural phrasing), put the corrected natural sentence in fix.better and a one-sentence explanation in Indonesian in fix.why. '
+  +'If the learner wrote in Indonesian, put the English version of what they meant in fix.better and set fix.why to "Ini versi bahasa Inggrisnya.". '
+  +'If there is no real mistake, fix must be null. Never put corrections inside reply. '
+  +'Output ONLY a JSON object: {"reply": string, "fix": null or {"better": string, "why": string}}.';
+}
+function ngContents(){
+  const c=[],st={role:'user',parts:[{text:'(Please start the conversation now.)'}]};
+  if(!NG.msgs.length||NG.msgs[0].r==='ai')c.push(st);
+  NG.msgs.forEach(m=>c.push(m.r==='ai'?{role:'model',parts:[{text:JSON.stringify({reply:m.t,fix:null})}]}:{role:'user',parts:[{text:m.t}]}));
+  return c;
+}
+function ngParse(j,userText){
+  const c=j&&j.candidates&&j.candidates[0];
+  if(!c){const br=j&&j.promptFeedback&&j.promptFeedback.blockReason;throw new NgErr(br?'Pesan diblokir oleh filter Gemini. Coba kalimat lain.':'Gemini tidak memberi jawaban. Ketuk Coba lagi.','empty')}
+  const t=((c.content&&c.content.parts)||[]).map(p=>p.text||'').join('').trim();
+  if(!t)throw new NgErr('Jawaban kosong'+(c.finishReason?' ('+c.finishReason+')':'')+'. Ketuk Coba lagi.','empty');
+  let o=null;const s=t.replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
+  try{o=JSON.parse(s)}catch(_){const m=s.match(/\{[\s\S]*\}/);if(m)try{o=JSON.parse(m[0])}catch(_2){}}
+  if(!o||typeof o!=='object'||Array.isArray(o))return{reply:t.replace(/[*_`#]/g,''),fix:null};
+  const reply=String(o.reply==null?'':o.reply).replace(/[*_`#]/g,'').trim();
+  if(!reply)throw new NgErr('Jawaban kosong. Ketuk Coba lagi.','empty');
+  let fix=null;const f=o.fix;
+  if(f&&typeof f==='object'&&f.better&&String(f.better).trim()){
+    const b=String(f.better).trim();
+    if(ngNorm(b)!==ngNorm(userText||''))fix={better:b,why:String(f.why||'').trim()};
+  }
+  return{reply,fix};
+}
+
+/* ---- alur percakapan ---- */
+async function ngAsk(){
+  const tk=++NG.tk;NG.busy=true;NG.err='';rOmsgs();ngRes('Menunggu balasan AI…');
+  try{
+    if(!NGC.model){
+      const L=await ngModels();if(tk!==NG.tk)return;
+      NG.models=L;if(!L.length)throw new NgErr('Kunci ini tidak punya model Gemini yang bisa dipakai. Buka Pengaturan lalu coba kunci lain.','nomodel2');
+      NGC.model=L[0];ngSaveC();
+    }
+    const last=NG.msgs[NG.msgs.length-1],ut=last&&last.r==='me'?last.t:'';
+    const j=await ngFetch('models/'+encodeURIComponent(NGC.model)+':generateContent',{systemInstruction:{parts:[{text:ngSys()}]},contents:ngContents(),generationConfig:{temperature:0.8,responseMimeType:'application/json'}});
+    if(tk!==NG.tk)return;
+    const out=ngParse(j,ut);
+    if(last&&last.r==='me'&&out.fix)last.fix=out.fix;
+    NG.msgs.push({r:'ai',t:out.reply});NG.busy=false;NG.err='';
+    if(cur==='o'&&NG.view==='chat'){rOmsgs();ngRes('Giliran kamu. Ketuk Ucapkan atau ketik.');if(NGC.auto)speakPhr([{key:hk(out.reply),text:out.reply}],null,true)}
+  }catch(e){
+    if(tk!==NG.tk||(e&&e.code==='abort'))return;
+    NG.busy=false;
+    if(e&&e.code==='nomodel')NGC.model='',ngSaveC();
+    NG.err=(e instanceof NgErr)?e.message:'Terjadi kesalahan: '+String(e&&e.message||e).slice(0,120);
+    if(cur==='o'&&NG.view==='chat'){rOmsgs();ngRes('Balasan gagal. Ketuk Coba lagi.')}
+  }
+}
+function ngSend(){
+  if(NG.busy)return;rcAbort();
+  const el=$('#ngIn');if(!el)return;
+  const t=(el.value||'').replace(/\s+/g,' ').trim();
+  if(!t){toast('Tulis atau ucapkan sesuatu dulu.');return}
+  if(!NG.msgs.length&&NG.who==='ai'){toast('Tunggu AI menyapa dulu, atau ketuk Coba lagi.');return}
+  if(NG.msgs.length&&NG.msgs[NG.msgs.length-1].r==='me'){toast('Ketuk Coba lagi untuk pesan sebelumnya.');return}
+  stopAud();try{speechSynthesis.cancel()}catch(_){}
+  NG.msgs.push({r:'me',t:t.slice(0,500)});el.value='';ngAsk();
+}
+function ngRetry(){if(NG.busy)return;ngAsk()}
+function ngMic(btn){
+  if(rcGate(btn))return;
+  if(NG.busy){toast('Tunggu balasan AI dulu.');return}
+  if(!SR){toast('Peramban ini belum mendukung pengenalan suara. Ketik saja.');return}
+  const res=$('#ngRes');if(!res)return;
+  const rc=newSR();rc.lang='en-US';rc.maxAlternatives=1;rc.interimResults=false;
+  res.textContent='Mendengarkan… ucapkan dalam bahasa Inggris, lalu ketuk Berhenti jika sudah selesai.';
+  rc.onresult=e=>{
+    const t=((e.results[0]&&e.results[0][0]&&e.results[0][0].transcript)||'').trim();
+    if(!t){res.textContent='Tidak ada suara terdengar. Coba lagi.';return}
+    const el=$('#ngIn');if(!el||cur!=='o')return;
+    el.value=t;
+    if(NGC.send)ngSend();else res.textContent='Terdengar: “'+t+'”. Periksa dulu, lalu ketuk Kirim.';
+  };
+  rc.onerror=e=>{
+    const m={'not-allowed':'Izin mikrofon ditolak. Izinkan mikrofon untuk situs ini di pengaturan Chrome.','service-not-allowed':'Izin mikrofon ditolak. Izinkan mikrofon di pengaturan Chrome.','network':'Pengenalan suara butuh internet. Periksa koneksi, atau ketik saja.','no-speech':'Tidak ada suara terdengar. Ketuk Ucapkan, lalu bicara.','audio-capture':'Mikrofon tidak terbaca. Coba lagi.','aborted':'Mikrofon terhenti. Coba lagi.'};
+    res.textContent=m[e.error]||'Pengenalan suara gagal ('+e.error+'). Coba lagi atau ketik.';
+  };
+  startRC(rc,res,btn);
+}
+function ngSpk(i,fix){
+  const m=NG.msgs[i];if(!m)return;const t=fix?(m.fix&&m.fix.better):m.t;if(!t)return;
+  rcAbort();speakPhr([{key:hk(t),text:t}]);
+}
+function ngUse(i){const m=NG.msgs[i];if(!m||!m.fix)return;const el=$('#ngIn');if(!el)return;el.value=m.fix.better;el.focus();toast('Kalimat dimasukkan ke kotak. Ucapkan atau kirim.')}
+function ngSv(i){
+  const m=NG.msgs[i];if(!m||!m.fix)return;
+  if(m.fix.sv){toast('Sudah tersimpan di Koreksi saya.');return}
+  NGX.push({w:m.t,b:m.fix.better,y:m.fix.why||'',d:dkey()});ngSaveX();m.fix.sv=1;rOmsgs();toast('Disimpan di Koreksi saya.');
+}
+function ngSvAll(){
+  let n=0;NG.msgs.forEach(m=>{if(m.fix&&!m.fix.sv){NGX.push({w:m.t,b:m.fix.better,y:m.fix.why||'',d:dkey()});m.fix.sv=1;n++}});
+  ngSaveX();toast(n?n+' koreksi disimpan di Koreksi saya.':'Semua sudah tersimpan.');rO();
+}
+function ngStop(){rcAbort();stopAud();tok++;try{speechSynthesis.cancel()}catch(_){}}
+function ngView(v){ngHalt();ngStop();NG.view=v;rO();window.scrollTo(0,0)}
+function ngStart(){
+  if(!navigator.onLine){toast('Tidak ada internet. Mode Ngobrol butuh online.');return}
+  if(!NGC.key){toast('Atur kunci Gemini dulu.');ngView('set');return}
+  NG.topic=String(NG.topic||'').replace(/\s+/g,' ').trim().slice(0,80);
+  NG.msgs=[];NG.err='';NG.view='chat';rO();window.scrollTo(0,0);
+  if(NG.who==='ai')ngAsk();
+}
+function ngEnd(){
+  ngHalt();ngStop();
+  if(!NG.msgs.some(m=>m.r==='me')){NG.view='home';rO();return}
+  NG.view='sum';rO();window.scrollTo(0,0);
+}
+function ngWho(w){NG.who=w;rO()}
+function ngLv(l){if(NGLV[l]){NGC.level=l;ngSaveC();rO()}}
+function ngTog(k,v){NGC[k]=v?1:0;ngSaveC()}
+
+/* ---- tampilan ---- */
+const ngHdr=t=>`<div class="rpinfo"><button class="mini" onclick="ngView('home')">‹ Beranda</button> <b>${t}</b></div>`;
+function rO(){
+  const o=$('#oOut');if(!o)return;
+  const v=NG.view;
+  if(v==='chat')return rOchat(o);
+  if(v==='sum')return rOsum(o);
+  if(v==='set')return rOset(o);
+  if(v==='fix')return rOfix(o);
+  rOhome(o);
+}
+function rOhome(o){
+  const ok=!!NGC.key,off=!navigator.onLine;
+  o.innerHTML=`<div class="rbox"><h3>Ngobrol dengan AI</h3><p class="note">Percakapan bebas dalam bahasa Inggris. Balasan AI berupa teks dan suara. Kalau kalimatmu kurang tepat, muncul <b>“Mungkin maksud kamu: …”</b> supaya kamu bisa memperbaikinya. <b>Butuh internet.</b></p>`
+  +(off?`<div class="ngwarn">Kamu sedang offline. Sambungkan internet dulu untuk ngobrol.</div>`:'')
+  +(ok?'':`<div class="ngwarn">Kunci Gemini belum diatur (cukup sekali). <button class="btn pri" onclick="ngView('set')">Atur kunci</button></div>`)
+  +`<h4 class="ngh">Siapa yang memulai?</h4><div class="rpm"><button class="${NG.who==='me'?'on':''}" onclick="ngWho('me')">Saya<small>Saya bicara dulu</small></button><button class="${NG.who==='ai'?'on':''}" onclick="ngWho('ai')">AI<small>AI menyapa dulu</small></button></div>`
+  +`<h4 class="ngh">Topik (boleh kosong)</h4><input id="ngTp" class="ngin" maxlength="80" placeholder="Bebas, atau ketik: liburan, kerja, makanan…" value="${esc(NG.topic)}" oninput="NG.topic=this.value" autocomplete="off">`
+  +`<h4 class="ngh">Tingkat bahasa AI</h4><div class="chips">${Object.keys(NGLV).map(k=>`<button class="chip${NGC.level===k?' on':''}" onclick="ngLv('${k}')">${NGLV[k][0]} · ${NGLV[k][1]}</button>`).join('')}</div>`
+  +`<div class="acts"><button class="btn pri" onclick="ngStart()"${ok?'':' disabled'}>Mulai ngobrol</button></div>`
+  +`<div class="acts"><button class="btn" onclick="ngView('set')">Pengaturan</button><button class="btn" onclick="ngView('fix')">Koreksi saya${NGX.length?' ('+NGX.length+')':''}</button></div></div>`;
+}
+function rOchat(o){
+  o.innerHTML=ngHdr('Ngobrol')+`<div class="ngtop"><label><input type="checkbox" ${NGC.auto?'checked':''} onchange="ngTog('auto',this.checked)"> Suara otomatis</label><label><input type="checkbox" ${NGC.send?'checked':''} onchange="ngTog('send',this.checked)"> Kirim otomatis setelah bicara</label></div>`
+  +`<div class="rpinfo">${NG.topic?'Topik: '+esc(NG.topic)+' · ':'Topik bebas · '}${NGLV[NGC.level][0]} (${NGLV[NGC.level][1]})</div><div id="ngMsgs"></div>`
+  +`<div class="ngbar"><textarea id="ngIn" class="ngin" rows="2" maxlength="500" placeholder="Ketik dalam bahasa Inggris…" autocomplete="off" autocapitalize="sentences"></textarea>`
+  +`<div class="acts">${SR?'<button class="btn pri rcb" data-l="🎤 Ucapkan" onclick="ngMic(this)">🎤 Ucapkan</button>':''}<button class="btn" id="ngSend" onclick="ngSend()">Kirim</button></div>`
+  +`<div id="ngRes" class="res">${SR?'Ketuk Ucapkan lalu bicara, atau ketik di kotak.':'Ketik di kotak lalu ketuk Kirim.'}</div>`
+  +`<div class="acts"><button class="btn" onclick="ngEnd()">Selesai · lihat ringkasan</button></div></div>`;
+  rOmsgs();
+}
+function ngBub(m,i){
+  if(m.r==='ai')return `<div class="bub"><span class="who">AI</span><b>${esc(m.t)}</b><button class="bsp" aria-label="Dengarkan" onclick="ngSpk(${i})">${SPK}</button></div>`;
+  let h=`<div class="bub me"><span class="who">Kamu</span><b>${esc(m.t)}</b></div>`;
+  if(m.fix)h+=`<div class="ngfix"><span class="who">Mungkin maksud kamu:</span><b>${esc(m.fix.better)}</b><button class="bsp" aria-label="Dengarkan versi benar" onclick="ngSpk(${i},1)">${SPK}</button>${m.fix.why?`<span class="ba">${esc(m.fix.why)}</span>`:''}<div class="acts"><button class="mini" onclick="ngUse(${i})">Pakai di kotak</button><button class="mini${m.fix.sv?' ok':''}" onclick="ngSv(${i})">${m.fix.sv?'✓ Tersimpan':'Simpan'}</button></div></div>`;
+  return h;
+}
+function rOmsgs(){
+  const box=$('#ngMsgs');if(!box)return;
+  let h=NG.msgs.map(ngBub).join('');
+  if(!NG.msgs.length&&NG.who==='me'&&!NG.busy)h+=`<div class="rpinfo">Kamu mulai duluan. Ucapkan atau ketik sapaan, misalnya “Hi, how are you?”.</div>`;
+  if(NG.busy)h+=`<div class="bub ngtyp"><span class="who">AI</span><i>sedang mengetik…</i></div>`;
+  const last=NG.msgs[NG.msgs.length-1];
+  if(!NG.busy&&((!NG.msgs.length&&NG.who==='ai')||(last&&last.r==='me')))
+    h+=`<div class="ngerr">${esc(NG.err||'Belum ada balasan dari AI.')} <button class="btn" onclick="ngRetry()">Coba lagi</button></div>`;
+  box.innerHTML=h;
+  const b=$('#ngSend');if(b)b.disabled=NG.busy;
+  if(NG.msgs.length&&cur==='o')window.scrollTo(0,document.body.scrollHeight);
+}
+function rOsum(o){
+  const me=NG.msgs.filter(m=>m.r==='me'),fx=NG.msgs.map((m,i)=>[m,i]).filter(([m])=>m.fix);
+  o.innerHTML=ngHdr('Ringkasan')+`<div class="rpsum"><h3>Ringkasan percakapan</h3><p>Kamu bicara <b>${me.length}</b> kali. ${fx.length?`<b>${fx.length}</b> kalimat bisa diperbaiki:`:'Tidak ada kesalahan berarti. Mantap!'}</p>`
+  +(fx.length?`<ul>${fx.map(([m,i])=>`<li><span class="rph">✗ ${esc(m.t)}</span><br>✓ <b>${esc(m.fix.better)}</b><button class="bsp" aria-label="Dengarkan" onclick="ngSpk(${i},1)">${SPK}</button>${m.fix.why?`<br><span class="ba">${esc(m.fix.why)}</span>`:''}</li>`).join('')}</ul>`:'')
+  +`</div><div class="acts">${fx.length?'<button class="btn pri" onclick="ngSvAll()">Simpan semua koreksi</button>':''}</div><div class="acts"><button class="btn" onclick="ngView(\'home\')">Ngobrol lagi</button>${NGX.length?'<button class="btn" onclick="ngView(\'fix\')">Koreksi saya</button>':''}</div>`;
+}
+function ngDel(i){NGX.splice(i,1);ngSaveX();rO()}
+async function ngDelAll(){if(!await kotak('Hapus semua koreksi?',{ket:NGX.length+' koreksi akan dihapus dari HP ini.',oke:'Hapus'}))return;NGX=[];ngSaveX();rO()}
+function ngSpkX(i){const x=NGX[i];if(!x)return;rcAbort();speakPhr([{key:hk(x.b),text:x.b}])}
+function rOfix(o){
+  o.innerHTML=ngHdr('Koreksi saya')+(NGX.length?`<p class="note">${NGX.length} kalimat yang pernah dikoreksi. Ketuk speaker untuk melatih ucapan versi benar.</p>`
+    +[...NGX].map((x,i)=>[x,i]).reverse().map(([x,i])=>`<div class="rpsum"><span class="rph">✗ ${esc(x.w)}</span><br>✓ <b>${esc(x.b)}</b><button class="bsp" aria-label="Dengarkan" onclick="ngSpkX(${i})">${SPK}</button>${x.y?`<br><span class="ba">${esc(x.y)}</span>`:''}<div class="acts"><button class="mini" onclick="ngDel(${i})">Hapus</button></div></div>`).join('')
+    +`<div class="acts"><button class="btn" onclick="ngDelAll()">Hapus semua</button></div>`
+    :`<p class="empty">Belum ada koreksi tersimpan. Saat ngobrol, ketuk “Simpan” pada kotak “Mungkin maksud kamu”.</p>`);
+}
+function ngKeyMask(){const k=NGC.key;return k?'•••• tersimpan (berakhiran '+esc(k.slice(-4))+')':''}
+function rOset(o){
+  const L=NG.models&&NG.models.length?NG.models.slice(0,8):null;
+  o.innerHTML=ngHdr('Pengaturan Ngobrol')+`<div class="rbox"><h3>Kunci Gemini</h3>
+  <p class="note">Cara dapat kunci gratis: (1) buka <b>aistudio.google.com</b> di Chrome dan masuk dengan akun Google, (2) pilih <b>Get API key</b> lalu <b>Create API key</b>, (3) salin kuncinya dan tempel di bawah.</p>
+  <input id="ngKey" class="ngin" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${NGC.key?ngKeyMask():'Tempel kunci di sini'}">
+  <div class="acts"><button class="btn pri" onclick="ngSaveKey()">Simpan kunci</button><button class="btn" onclick="ngTest()">Tes kunci &amp; cari model</button></div>
+  <div id="ngTst" class="res">${esc(NG.tst||'Setelah menyimpan kunci, ketuk “Tes kunci & cari model”.')}</div>
+  <h4 class="ngh">Model</h4><input id="ngMd" class="ngin" maxlength="60" placeholder="Otomatis (dipilih saat tes)" value="${esc(NGC.model)}" onchange="ngSetModel(this.value)" autocomplete="off" autocapitalize="off" spellcheck="false">
+  ${L?`<div class="chips">${L.map((n,i)=>`<button class="chip${NGC.model===n?' on':''}" onclick="ngPick(${i})">${esc(n)}</button>`).join('')}</div>`:''}
+  <p class="note">Tiap model punya jatah gratis sendiri. Kalau jatah habis, pilih model lain. Model berakhiran “flash-lite” biasanya jatahnya lebih banyak; model “flash” biasanya lebih teliti mengoreksi.</p>
+  <div class="acts"><button class="btn" onclick="ngDelKey()">Hapus kunci dari HP ini</button></div></div>
+  <p class="note">Kunci hanya disimpan di HP ini dan tidak ikut terunggah ke GitHub. Jangan bagikan kunci ke siapa pun. Isi percakapan dikirim ke Google Gemini; pada paket gratis Google bisa memakai data untuk pelatihan, jadi jangan menyebut data pribadi (alamat, nomor HP, nama murid).</p>`;
+}
+function ngSaveKey(){
+  const el=$('#ngKey'),v=(el&&el.value||'').replace(/\s+/g,'');
+  if(!v){toast(NGC.key?'Kunci lama tetap dipakai.':'Tempel kuncinya dulu.');return}
+  if(!/^[A-Za-z0-9_\-]{20,}$/.test(v)){toast('Kunci tampak tidak valid. Salin ulang tanpa spasi.');return}
+  NGC.key=v;NGC.model='';NG.models=null;NG.tst='Kunci tersimpan. Ketuk “Tes kunci & cari model”.';ngSaveC();toast('Kunci disimpan di HP ini.');rO();
+}
+async function ngTest(){
+  const st=$('#ngTst');if(!NGC.key){toast('Simpan kunci dulu.');return}
+  if(st)st.textContent='Menguji…';const tk=++NG.tk;
+  try{
+    const L=await ngModels();if(tk!==NG.tk)return;
+    NG.models=L;
+    if(!L.length){NG.tst='Kunci diterima, tapi tidak ada model Gemini yang bisa dipakai.'}
+    else{if(!NGC.model||!L.includes(NGC.model)){NGC.model=L[0];ngSaveC()}NG.tst='Berhasil! Kunci valid. Model terpilih: '+NGC.model+'. Kamu bisa ganti model di bawah.'}
+  }catch(e){if(tk!==NG.tk||(e&&e.code==='abort'))return;NG.tst=(e instanceof NgErr)?e.message:'Gagal menguji: '+String(e&&e.message||e).slice(0,120)}
+  if(cur==='o'&&NG.view==='set')rO();
+}
+function ngSetModel(v){NGC.model=String(v||'').trim().replace(/^models\//,'');ngSaveC();toast(NGC.model?'Model: '+NGC.model:'Model otomatis.');rO()}
+function ngPick(i){const n=NG.models&&NG.models[i];if(n)ngSetModel(n)}
+async function ngDelKey(){if(!await kotak('Hapus kunci?',{ket:'Kunci dihapus dari HP ini. Kamu bisa menempelkannya lagi nanti.',oke:'Hapus'}))return;NGC.key='';NGC.model='';NG.models=null;NG.tst='';ngSaveC();rO()}
+
+function setMode(m){PKR=null;M=m;go(m==='k'?'k':m==='l'?'q':m==='w'?'w':m==='m'?'m':m==='p'?'p':m==='z'?'z':m==='h'?'h':m==='o'?'o':'b')}
 function applyMode(){
   document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===M));
   document.querySelectorAll('nav button').forEach(b=>{b.hidden=!b.dataset.m.includes(M)});
@@ -1872,7 +2167,7 @@ function applyMode(){
 }
 const bkBox=()=>`<div class="rbox"><h3>Cadangan suara</h3><p class="note">Rekaman tersimpan di peramban pada perangkat ini. Simpan cadangan agar tidak hilang saat data peramban dihapus, atau untuk memindahkan ke HP lain.</p><div class="bk"><button class="btn" onclick="bkExport()">Simpan cadangan</button><button class="btn" onclick="$('#bkf').click()">Pulihkan cadangan</button></div></div>`;
 if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>{};
-nBadge();go(M==='k'?'k':M==='l'?'q':M==='w'?'w':M==='m'?'m':M==='p'?'p':M==='z'?'z':M==='h'?'h':'b');dbOpen();
+nBadge();go(M==='k'?'k':M==='l'?'q':M==='w'?'w':M==='m'?'m':M==='p'?'p':M==='z'?'z':M==='h'?'h':M==='o'?'o':'b');dbOpen();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
 </script>
 </body>
