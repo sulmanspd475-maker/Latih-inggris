@@ -214,6 +214,9 @@ textarea.ngin{resize:vertical;min-height:56px}
 .rpsum b{overflow-wrap:anywhere}
 #oOut .chip{white-space:normal;text-align:left;max-width:100%;line-height:1.25;padding:8px 12px}
 #oOut .chips{flex-wrap:wrap;overflow-x:visible}
+mark{background:#ffe27a;border-radius:3px;padding:0 1px}
+#fOut .chip{white-space:normal;text-align:left;max-width:100%;line-height:1.25;padding:8px 12px}
+#fOut .chips{flex-wrap:wrap;overflow-x:visible}
 </style>
 </head>
 <body>
@@ -224,7 +227,7 @@ textarea.ngin{resize:vertical;min-height:56px}
   <button class="hbtn" id="rate" onclick="cyc()">Suara: Normal</button>
   <button class="hbtn ic" id="srch" onclick="openS()" aria-label="Cari kata"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
 </header>
-<div id="mode" role="group" aria-label="Pilih materi"><button data-m="v" onclick="setMode('v')">Kata Kerja<small>500 verb · V1 V2 V3</small></button><button data-m="k" onclick="setMode('k')">Percakapan<small>491 kalimat · 21 topik</small></button><button data-m="w" onclick="setMode('w')">Kosakata<small>500 kata · 5 kategori</small></button><button data-m="l" onclick="setMode('l')">Latihan<small>Soal ABCD · Esai · Listening</small></button><button data-m="m" onclick="setMode('m')">Materi<small>2.000+ kalimat · grammar · kata</small></button><button data-m="p" onclick="setMode('p')">Main peran<small>Percakapan dengan suara</small></button><button data-m="h" onclick="setMode('h')">Hafalan<small>5 kalimat sehari</small></button><button data-m="z" onclick="setMode('z')">Paket<small>Belajar harian 60 / 90 hari</small></button><button data-m="o" onclick="setMode('o')">Ngobrol<small>Ngobrol &amp; rangkai kata · online</small></button></div>
+<div id="mode" role="group" aria-label="Pilih materi"><button data-m="v" onclick="setMode('v')">Kata Kerja<small>500 verb · V1 V2 V3</small></button><button data-m="k" onclick="setMode('k')">Percakapan<small>491 kalimat · 21 topik</small></button><button data-m="w" onclick="setMode('w')">Kosakata<small>500 kata · 5 kategori</small></button><button data-m="l" onclick="setMode('l')">Latihan<small>Soal ABCD · Esai · Listening</small></button><button data-m="m" onclick="setMode('m')">Materi<small>2.000+ kalimat · grammar · kata</small></button><button data-m="p" onclick="setMode('p')">Main peran<small>Percakapan dengan suara</small></button><button data-m="h" onclick="setMode('h')">Hafalan<small>5 kalimat sehari</small></button><button data-m="z" onclick="setMode('z')">Paket<small>Belajar harian 60 / 90 hari</small></button><button data-m="o" onclick="setMode('o')">Ngobrol<small>Bebas dengan AI · online</small></button><button data-m="f" onclick="setMode('f')">Rangkai<small>Kata jadi kalimat</small></button></div>
 </div>
 <main>
   <section id="s-b" class="on">
@@ -245,6 +248,7 @@ textarea.ngin{resize:vertical;min-height:56px}
   <section id="s-z"><div id="zOut"></div></section>
   <section id="s-h"><div id="hOut"></div></section>
   <section id="s-o"><div id="oOut"></div></section>
+  <section id="s-f"><div id="fOut"></div></section>
   <section id="s-s"><div class="pkbar" id="pkbS"></div><div id="sOut"></div></section>
   <section id="s-c"><div id="cOut"></div><input type="file" id="ntf" accept="application/json,.json" hidden onchange="nImport(this.files[0]);this.value=''"></section>
   <section id="s-g" class="g">
@@ -369,6 +373,7 @@ textarea.ngin{resize:vertical;min-height:56px}
   <button data-t="m" data-m="m" onclick="go('m')">Materi</button>
   <button data-t="h" data-m="h" onclick="go('h')">Hafalan</button>
   <button data-t="o" data-m="o" onclick="go('o')">Ngobrol</button>
+  <button data-t="f" data-m="f" onclick="go('f')">Rangkai</button>
   <button data-t="z" data-m="z" onclick="go('z')">Paket</button>
   <button data-t="p" data-m="p" onclick="go('p')">Peran</button>
   <button data-t="c" data-m="vkwlmpzh" onclick="go('c')">Catatan</button>
@@ -392,7 +397,7 @@ const rnd=n=>Math.floor(Math.random()*n);
 const pool=l=>V.filter(r=>l==='Semua'||r.v1[0].toUpperCase()===l);
 let store={};try{store=JSON.parse(localStorage.getItem('latihverb')||'{}')}catch(e){}
 function save(){try{localStorage.setItem('latihverb',JSON.stringify(store))}catch(e){}}
-let cur='b',tt,M='v';try{const _m=localStorage.getItem('latihverbmode');M=_m==='k'||_m==='l'||_m==='m'||_m==='p'||_m==='z'||_m==='h'||_m==='o'?_m:'v'}catch(e){}
+let cur='b',tt,M='v';try{const _m=localStorage.getItem('latihverbmode');M=_m==='k'||_m==='l'||_m==='m'||_m==='p'||_m==='z'||_m==='h'||_m==='o'||_m==='f'?_m:'v'}catch(e){}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)}
 function hdr(){$('#hc').textContent='Hafal '+Object.keys(store).length+'/'+V.length}
 
@@ -422,10 +427,10 @@ function tog(n){if(store[n])delete store[n];else store[n]=1;save();hdr();if(cur=
 
 /* tab */
 function go(t){
-  rpHalt();rcAbort();ngHalt();NP=false;cur=t;stopAuto();stopAud();kStopAll();if(t!=='r'&&t!=='k')rRelease();if('bdur'.includes(t))M='v';else if(t==='k')M='k';else if('qen'.includes(t))M='l';else if(t==='w')M='w';else if(t==='m')M='m';else if(t==='p')M='p';else if(t==='z')M='z';else if(t==='h')M='h';else if(t==='o')M='o';try{localStorage.setItem('latihverbmode',M)}catch(e){}applyMode();if(t!=='r')$('#rOut').innerHTML='';if(t!=='k')$('#kOut').innerHTML='';if((t==='g'||t==='x')&&M==='l')M='v';
+  rpHalt();rcAbort();ngHalt();NP=false;cur=t;stopAuto();stopAud();kStopAll();if(t!=='r'&&t!=='k')rRelease();if('bdur'.includes(t))M='v';else if(t==='k')M='k';else if('qen'.includes(t))M='l';else if(t==='w')M='w';else if(t==='m')M='m';else if(t==='p')M='p';else if(t==='z')M='z';else if(t==='h')M='h';else if(t==='o')M='o';else if(t==='f')M='f';try{localStorage.setItem('latihverbmode',M)}catch(e){}applyMode();if(t!=='r')$('#rOut').innerHTML='';if(t!=='k')$('#kOut').innerHTML='';if((t==='g'||t==='x')&&M==='l')M='v';
   document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='s-'+t));
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
-  if(t==='b')rB();if(t==='d')rD();if(t==='u')rU();if(t==='r')rR();if(t==='k')rK();if('qen'.includes(t))rZ(t);if(t==='w')rW();if(t==='m')rM();if(t==='p'){RP.sc=null;RP.cj=null;RP.role=null;rP()}if(t==='z')rPk();if(t==='h')rHf();if(t==='o')rO();pkSync(t);if(t==='s')rS();if(t==='c')rC();
+  if(t==='b')rB();if(t==='d')rD();if(t==='u')rU();if(t==='r')rR();if(t==='k')rK();if('qen'.includes(t))rZ(t);if(t==='w')rW();if(t==='m')rM();if(t==='p'){RP.sc=null;RP.cj=null;RP.role=null;rP()}if(t==='z')rPk();if(t==='h')rHf();if(t==='o')rO();if(t==='f')rF();pkSync(t);if(t==='s')rS();if(t==='c')rC();
   window.scrollTo(0,0);
 }
 const chipsL=(cur,fn)=>['Semua',...A].map(x=>`<button class="chip${cur===x?' on':''}" data-l="${x}" onclick="${fn}(this.dataset.l)">${x}</button>`).join('');
@@ -2058,7 +2063,7 @@ function ngEnd(){
   NG.view='sum';rO();window.scrollTo(0,0);
 }
 function ngWho(w){NG.who=w;rO()}
-function ngLv(l){if(NGLV[l]){NGC.level=l;ngSaveC();rO()}}
+function ngLv(l){if(NGLV[l]){NGC.level=l;ngSaveC();cur==='f'?rF():rO()}}
 function ngTog(k,v){NGC[k]=v?1:0;ngSaveC()}
 
 /* ---- tampilan ---- */
@@ -2070,7 +2075,6 @@ function rO(){
   if(v==='sum')return rOsum(o);
   if(v==='set')return rOset(o);
   if(v==='fix')return rOfix(o);
-  if(v==='kata')return rOkata(o);
   rOhome(o);
 }
 function rOhome(o){
@@ -2082,7 +2086,7 @@ function rOhome(o){
   +`<h4 class="ngh">Topik (boleh kosong)</h4><input id="ngTp" class="ngin" maxlength="80" placeholder="Bebas, atau ketik: liburan, kerja, makanan…" value="${esc(NG.topic)}" oninput="NG.topic=this.value" autocomplete="off">`
   +`<h4 class="ngh">Tingkat bahasa AI</h4><div class="chips">${Object.keys(NGLV).map(k=>`<button class="chip${NGC.level===k?' on':''}" onclick="ngLv('${k}')">${NGLV[k][0]} · ${NGLV[k][1]}</button>`).join('')}</div>`
   +`<div class="acts"><button class="btn pri" onclick="ngStart()"${ok?'':' disabled'}>Mulai ngobrol</button></div>`
-  +`<div class="acts"><button class="btn" onclick="ngView('set')">Pengaturan</button><button class="btn" onclick="ngView('fix')">Koreksi saya${NGX.length?' ('+NGX.length+')':''}</button></div><div class="acts"><button class="btn" onclick="ngView('kata')">Rangkai kata jadi kalimat</button></div></div>`;
+  +`<div class="acts"><button class="btn" onclick="ngView('set')">Pengaturan</button><button class="btn" onclick="ngView('fix')">Koreksi saya${NGX.length?' ('+NGX.length+')':''}</button></div></div>`;
 }
 function rOchat(o){
   o.innerHTML=ngHdr('Ngobrol')+`<div class="ngtop"><label><input type="checkbox" ${NGC.auto?'checked':''} onchange="ngTog('auto',this.checked)"> Suara otomatis</label><label><input type="checkbox" ${NGC.send?'checked':''} onchange="ngTog('send',this.checked)"> Kirim otomatis setelah bicara</label></div>`
@@ -2173,14 +2177,18 @@ function kwIdx(){
   V.forEach(r=>{const k=String(r.v1).toLowerCase();if(!m.has(k))m.set(k,{en:r.v1,ar:r.id})});
   KWI=[...m.values()];return KWI;
 }
+function kwRankM(en,id,q){
+  en=String(en).toLowerCase();const ws=String(id||'').toLowerCase().split(/[;,\/()\s]+/).filter(Boolean);
+  if(en===q)return 0;if(ws.includes(q))return 1;if(en.startsWith(q))return 2;
+  if(ws.some(w=>w.startsWith(q)))return 3;if(en.includes(q)||String(id||'').toLowerCase().includes(q))return 4;return 9;
+}
 function kwFind(q){
-  q=q.trim().toLowerCase();if(!q)return[];const a=[],b=[];
-  kwIdx().forEach(w=>{const e=String(w.en).toLowerCase();if(e.startsWith(q))a.push(w);else if(e.includes(q)||String(w.ar||'').toLowerCase().includes(q))b.push(w)});
-  return a.concat(b).slice(0,24);
+  q=q.trim().toLowerCase();if(!q)return[];
+  return kwIdx().map(w=>[kwRankM(w.en,w.ar,q),w]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||String(a[1].en).length-String(b[1].en).length).slice(0,24).map(x=>x[1]);
 }
 function kwSel(){
   const e=$('#kwSel');if(!e)return;
-  e.innerHTML=`<div class="rpinfo">Kata pilihanmu (${NG.kw.length}/4, minimal 2):</div><div class="chips">${NG.kw.length?NG.kw.map((w,i)=>`<button class="chip on" onclick="kwDel(${i})">${esc(w)} ✕</button>`).join(''):'<span class="stt">Belum ada kata. Cari di bawah, atau ketik sendiri.</span>'}</div>`;
+  e.innerHTML=`<div class="rpinfo">Kata pilihanmu (${NG.kw.length}/4):</div><div class="chips">${NG.kw.length?NG.kw.map((w,i)=>`<button class="chip on" onclick="kwDel(${i})">${esc(w)} ✕</button>`).join(''):'<span class="stt">Belum ada kata. Cari di bawah, atau ketik sendiri.</span>'}</div>`;
 }
 function kwList(){
   const e=$('#kwList');if(!e)return;
@@ -2217,7 +2225,7 @@ async function kwGen(){
   if(NG.kbusy)return;
   if(NG.kw.length<2){toast('Pilih minimal 2 kata.');return}
   if(!navigator.onLine){toast('Tidak ada internet. Menu ini butuh online.');return}
-  if(!NGC.key){toast('Atur kunci Gemini dulu.');ngView('set');return}
+  if(!NGC.key){toast('Atur kunci Gemini dulu (di menu Ngobrol).');go('o');ngView('set');return}
   const tk=++NG.tk;NG.kbusy=true;NG.kerr='';kwOut();
   try{
     if(!NGC.model){
@@ -2235,7 +2243,7 @@ async function kwGen(){
     NG.kbusy=false;if(e&&e.code==='nomodel')NGC.model='',ngSaveC();
     NG.kerr=(e instanceof NgErr)?e.message:'Terjadi kesalahan: '+String(e&&e.message||e).slice(0,120);
   }
-  if(cur==='o'&&NG.view==='kata')kwOut();
+  if(cur==='f')kwOut();
 }
 function kwOut(){
   const e=$('#kwOut');if(!e)return;const g=$('#kwGo');if(g)g.disabled=NG.kbusy;
@@ -2257,18 +2265,182 @@ function kwSaved(){
 }
 function kwSpkS(i){const x=NGS[i];if(!x)return;rcAbort();speakPhr([{key:hk(x.en),text:x.en}])}
 function kwDelS(i){NGS.splice(i,1);kwSaveS();kwSaved();kwOut()}
-function rOkata(o){
-  o.innerHTML=ngHdr('Rangkai kata')+`<div class="rbox"><h3>Kata jadi kalimat</h3><p class="note">Pilih 2–4 kata (cari di kosakata aplikasi, atau ketik sendiri), lalu AI menyusun kalimat dari kata-kata itu. <b>Butuh internet.</b></p>
-  <div id="kwSel"></div>
-  <input id="kwQ" class="ngin" placeholder="Cari kata (Inggris atau Indonesia)…" oninput="kwSearch(this.value)" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="30" value="${esc(NG.kq)}">
-  <div class="acts"><button class="btn" onclick="kwAddTyped()">＋ Pakai tulisan ini</button><button class="btn" onclick="kwRandom()">🎲 Acak 3 kata</button></div>
-  <div id="kwList" class="chips"></div>
+
+
+/* RANGKAI KATA (menu sendiri): cari di kalimat aplikasi, pola kalimat, AI */
+const FS={tab:'s',list:[]};
+const FP={v:null,vq:'',obj:'',art:'0',subj:'I',tense:'pres',type:'pos',extra:'',all:false,cur:'',rows:[]};
+function rF(){
+  const o=$('#fOut');if(!o)return;
+  o.innerHTML=`<div class="chips fstabs">${[['s','Cari di kalimat'],['p','Pola kalimat'],['a','AI · online']].map(([k,t])=>`<button class="chip${FS.tab===k?' on':''}" onclick="fsTab('${k}')">${t}</button>`).join('')}</div><div id="fBody"></div>`;
+  const b=$('#fBody');if(FS.tab==='s')fsS(b);else if(FS.tab==='p')fpP(b);else fsA(b);
+}
+function fsTab(k){FS.tab=k;rF();window.scrollTo(0,0)}
+function kwPickerHtml(){
+  return `<div id="kwSel"></div><input id="kwQ" class="ngin" placeholder="Cari kata (Inggris atau Indonesia)…" oninput="kwSearch(this.value)" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="30" value="${esc(NG.kq)}"><div class="acts"><button class="btn" onclick="kwAddTyped()">＋ Pakai tulisan ini</button><button class="btn" onclick="kwRandom()">🎲 Acak 3 kata</button></div><div id="kwList" class="chips"></div>`;
+}
+/* --- 1. cari di kalimat aplikasi --- */
+let FSI=null,FSV=null;
+function fsIdx(){
+  if(FSI)return FSI;const L=[];
+  hfTopics().forEach(t=>t.refs.forEach(r=>{const e=refItem(r);if(e&&e.en){const lc=e.en.toLowerCase().replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim();L.push({ref:r,en:e.en,pr:e.pr||'',ar:e.ar||'',t:t.t,lc,tk:new Set(lc.split(' ').filter(Boolean))})}}));
+  FSI=L;return L;
+}
+function fsForms(){
+  if(FSV)return FSV;FSV=new Map();
+  V.forEach(v=>{const f=new Set([String(v.v1).toLowerCase()]);[v.v2,v.v3].forEach(x=>String(x).split('/').forEach(y=>{y=y.trim().toLowerCase();if(y)f.add(y)}));FSV.set(String(v.v1).toLowerCase(),[...f])});
+  return FSV;
+}
+function fsVar(w){
+  w=w.toLowerCase().trim();const s=new Set([w,w+'s',w+'es',w+'ed',w+'d',w+'ing']);
+  if(/e$/.test(w))s.add(w.slice(0,-1)+'ing');
+  if(/y$/.test(w)){s.add(w.slice(0,-1)+'ies');s.add(w.slice(0,-1)+'ied')}
+  if(/^[^aeiou]*[aeiou][^aeiouwxy]$/.test(w)){s.add(w+w.slice(-1)+'ing');s.add(w+w.slice(-1)+'ed')}
+  const f=fsForms().get(w);if(f)f.forEach(x=>{s.add(x);s.add(x+'s')});
+  return s;
+}
+function fsHit(e,m){
+  if(m.ph)return (' '+e.lc+' ').includes(' '+m.ph+' ');
+  for(const t of e.tk)if(m.v.has(t))return true;return false;
+}
+function fsHl(en,ms){
+  return en.split(/([A-Za-z']+)/).map(p=>/^[A-Za-z']+$/.test(p)&&ms.some(m=>m.v&&m.v.has(p.toLowerCase()))?'<mark>'+esc(p)+'</mark>':esc(p)).join('');
+}
+function fsS(b){
+  b.innerHTML=`<div class="rbox"><h3>Cari di kalimat aplikasi</h3><p class="note">Pilih 1–4 kata. Aplikasi mencari kalimat yang sudah ada di Percakapan, Materi, PUBG, dan Vlog yang memuat kata-kata itu. Kalimatnya pasti benar. <b>Tanpa internet.</b></p>${kwPickerHtml()}<div class="acts"><button class="btn pri" onclick="fsFind()">Cari kalimat</button></div></div><div id="fsOut"></div>`;
+  kwSel();kwList();fsShow();
+}
+function fsFind(){
+  if(!NG.kw.length){toast('Pilih minimal 1 kata dulu.');return}
+  const ms=NG.kw.map(w=>{w=w.toLowerCase().replace(/\s+/g,' ').trim();return /\s/.test(w)?{ph:w}:{v:fsVar(w)}});
+  const n=ms.length,full=[],part=[];
+  fsIdx().forEach(e=>{let c=0;ms.forEach(m=>{if(fsHit(e,m))c++});if(c===n)full.push(e);else if(n>1&&c>=1)part.push([c,e])});
+  full.sort((a,b)=>a.en.length-b.en.length);part.sort((a,b)=>b[0]-a[0]||a[1].en.length-b[1].en.length);
+  FS.res={w:NG.kw.slice(),ms,full:full.slice(0,20),nf:full.length,part:part.slice(0,10).map(x=>x[1]),np:part.length};
+  FS.list=FS.res.full.concat(FS.res.part);fsShow();
+}
+function fsCard(e,i,ms){
+  return `<div class="rpsum"><b>${fsHl(e.en,ms)}</b><button class="bsp" aria-label="Dengarkan" onclick="fsSpk(${i})">${SPK}</button>${e.pr?`<span class="pr" style="display:block;margin-top:2px">(${esc(e.pr)})</span>`:''}<span class="ba">${esc(e.ar)}</span><span class="ba"><span class="tag">${esc(e.t)}</span></span><div class="acts">${nBtn(e.ref,'mini')}</div></div>`;
+}
+function fsShow(){
+  const o=$('#fsOut');if(!o)return;const r=FS.res;if(!r){o.innerHTML='';return}
+  let h=`<p class="note">Kata: <b>${esc(r.w.join(', '))}</b></p>`;
+  if(r.full.length)h+=`<h4 class="ngh">${r.w.length>1?'Memuat semua kata':'Kalimat'} (${r.nf}${r.nf>r.full.length?', ditampilkan '+r.full.length:''})</h4>`+r.full.map((e,i)=>fsCard(e,i,r.ms)).join('');
+  else h+=`<div class="ngwarn">Tidak ada kalimat yang memuat ${r.w.length>1?'semua kata itu':'kata itu'}. Coba kata lain, kurangi jumlah kata, atau pakai tab <b>Pola kalimat</b> dan <b>AI</b>.</div>`;
+  if(r.part.length)h+=`<h4 class="ngh">Memuat sebagian kata (${r.np}${r.np>r.part.length?', ditampilkan '+r.part.length:''})</h4>`+r.part.map((e,i)=>fsCard(e,r.full.length+i,r.ms)).join('');
+  o.innerHTML=h;
+}
+function fsSpk(i){const e=FS.list[i];if(!e)return;rcAbort();speakPhr([{key:hk(e.en),text:e.en}])}
+/* --- 2. pola kalimat --- */
+const FPSUBJ=['I','You','He','She','It','We','They'];
+const FPTENSE=[['pres','Sekarang'],['past','Lampau'],['fut','Akan'],['cont','Sedang'],['perf','Sudah']];
+const FPTYPE=[['pos','Positif'],['neg','Negatif'],['q','Tanya']];
+const FPART=[['0','tanpa'],['a','a / an'],['the','the'],['pl','jamak']];
+const FPDBL=new Set(['begin','forget','admit','prefer','regret','occur','permit','refer','commit','submit','control','upset']);
+const fpCap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function fpS3(v){
+  const m={have:'has',go:'goes',do:'does',be:'is'};if(m[v])return m[v];
+  if(/(s|x|z|ch|sh|o)$/.test(v))return v+'es';
+  if(/[^aeiou]y$/.test(v))return v.slice(0,-1)+'ies';
+  return v+'s';
+}
+function fpIng(v){
+  if(v==='be')return 'being';
+  if(/ie$/.test(v))return v.slice(0,-2)+'ying';
+  if(/(ee|ye|oe)$/.test(v))return v+'ing';
+  if(/e$/.test(v))return v.slice(0,-1)+'ing';
+  if(FPDBL.has(v)||(v.length<=4&&/^[^aeiou]*[aeiou][^aeiouwxy]$/.test(v)))return v+v.slice(-1)+'ing';
+  return v+'ing';
+}
+function fpPlural(w){
+  const p=w.split(' '),l=p.pop(),irr={man:'men',woman:'women',child:'children',person:'people',foot:'feet',tooth:'teeth',mouse:'mice',fish:'fish',sheep:'sheep',knife:'knives',leaf:'leaves',wife:'wives',life:'lives',wolf:'wolves',shelf:'shelves'};
+  let r;
+  if(irr[l.toLowerCase()])r=irr[l.toLowerCase()];
+  else if(/(s|x|z|ch|sh)$/.test(l))r=l+'es';
+  else if(/[^aeiou]y$/.test(l))r=l.slice(0,-1)+'ies';
+  else r=l+'s';
+  return p.concat([r]).join(' ');
+}
+function fpArt(o,a){
+  o=o.trim();if(!o)return '';
+  if(a==='the')return 'the '+o;
+  if(a==='pl')return fpPlural(o);
+  if(a==='a'){const lw=o.toLowerCase();const an=/^(hour|honest|heir|honor|honour)/.test(lw)||(/^[aeiou]/.test(lw)&&!/^(uni|use|usu|eu|one|once)/.test(lw));return (an?'an ':'a ')+o}
+  return o;
+}
+function fpGen(vi,s,tense,type,tail){
+  const v1=String(vi.v1).toLowerCase().trim(),be=v1==='be';
+  const v2=String(vi.v2).split('/')[0].trim().toLowerCase(),v3=String(vi.v3).split('/')[0].trim().toLowerCase();
+  const th=s==='He'||s==='She'||s==='It',sl=s==='I'?'I':s.toLowerCase();
+  const pb=s==='I'?'am':th?'is':'are',sb=(s==='I'||th)?'was':'were',pa=th?'has':'have';
+  let a;
+  if(tense==='pres'){
+    if(be)a=type==='pos'?[s,pb]:type==='neg'?[s,pb,'not']:[fpCap(pb),sl];
+    else a=type==='pos'?[s,th?fpS3(v1):v1]:type==='neg'?[s,th?'does not':'do not',v1]:[th?'Does':'Do',sl,v1];
+  }else if(tense==='past'){
+    if(be)a=type==='pos'?[s,sb]:type==='neg'?[s,sb,'not']:[fpCap(sb),sl];
+    else a=type==='pos'?[s,v2]:type==='neg'?[s,'did not',v1]:['Did',sl,v1];
+  }else if(tense==='fut'){
+    a=type==='pos'?[s,'will',v1]:type==='neg'?[s,'will not',v1]:['Will',sl,v1];
+  }else if(tense==='cont'){
+    const g=fpIng(v1);a=type==='pos'?[s,pb,g]:type==='neg'?[s,pb,'not',g]:[fpCap(pb),sl,g];
+  }else{
+    a=type==='pos'?[s,pa,v3]:type==='neg'?[s,pa,'not',v3]:[fpCap(pa),sl,v3];
+  }
+  let t=a.join(' ');if(tail)t+=' '+tail;
+  return t.replace(/\s+/g,' ').trim()+(type==='q'?'?':'.');
+}
+function fpTail(){return [fpArt(FP.obj,FP.art),FP.extra.trim()].filter(Boolean).join(' ')}
+function fpP(b){
+  const vs=fpFindV();
+  b.innerHTML=`<div class="rbox"><h3>Pola kalimat</h3><p class="note">Pilih kata kerja dan (kalau mau) kata benda. Aplikasi menyusunnya dengan pola tata bahasa dan mengatur bentuk kata kerjanya. <b>Tanpa internet.</b></p>
+  <h4 class="ngh">1. Kata kerja</h4><div class="rpinfo" id="fpV"></div>
+  <input id="fpVq" class="ngin" placeholder="Cari kata kerja (Inggris atau Indonesia)…" oninput="fpSearchV(this.value)" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="30" value="${esc(FP.vq)}"><div id="fpVl" class="chips"></div>
+  <h4 class="ngh">2. Kata benda / objek (boleh kosong)</h4>
+  <input id="fpObj" class="ngin" placeholder="Ketik, mis. rice, book, friend" oninput="fpSetObj(this.value)" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="30" value="${esc(FP.obj)}"><div id="fpOl" class="chips"></div>
+  <div class="chips">${FPART.map(([k,t])=>`<button class="chip${FP.art===k?' on':''}" onclick="fpSet('art','${k}')">${t}</button>`).join('')}</div>
+  <h4 class="ngh">3. Pelaku</h4><div class="chips">${FPSUBJ.map(k=>`<button class="chip${FP.subj===k?' on':''}" onclick="fpSet('subj','${k}')">${k}</button>`).join('')}</div>
+  <h4 class="ngh">4. Waktu</h4><div class="chips">${FPTENSE.map(([k,t])=>`<button class="chip${FP.tense===k?' on':''}" onclick="fpSet('tense','${k}')">${t}</button>`).join('')}</div>
+  <h4 class="ngh">5. Bentuk</h4><div class="chips">${FPTYPE.map(([k,t])=>`<button class="chip${FP.type===k?' on':''}" onclick="fpSet('type','${k}')">${t}</button>`).join('')}</div>
+  <h4 class="ngh">6. Tambahan (boleh kosong)</h4><input id="fpEx" class="ngin" placeholder="mis. every day, at school, to Bali" oninput="fpSetEx(this.value)" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" value="${esc(FP.extra)}"></div><div id="fpRes"></div>`;
+  fpV();fpVl();fpOl();fpRes();
+}
+function fpFindV(){const q=FP.vq.trim().toLowerCase();if(!q)return[];return V.map(v=>[kwRankM(v.v1,v.id,q),v]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||String(a[1].v1).length-String(b[1].v1).length).slice(0,20).map(x=>x[1])}
+function fpV(){const e=$('#fpV');if(e)e.innerHTML=FP.v?`Dipilih: <b>${esc(FP.v.v1)}</b> (${esc(FP.v.id)}) · ${esc(FP.v.v2)} · ${esc(FP.v.v3)}`:'Belum dipilih. Cari di bawah.'}
+function fpVl(){const e=$('#fpVl');if(!e)return;FP.vl=fpFindV();e.innerHTML=FP.vl.map((v,i)=>`<button class="chip${FP.v&&FP.v.n===v.n?' on':''}" onclick="fpPickV(${i})">${esc(v.v1)} <small>${esc(v.id)}</small></button>`).join('')}
+function fpSearchV(q){FP.vq=q;fpVl()}
+function fpPickV(i){const v=FP.vl&&FP.vl[i];if(!v)return;FP.v=v;fpV();fpVl();fpRes()}
+function fpOl(){const e=$('#fpOl');if(!e)return;const q=FP.obj.trim();FP.ol=q.length>=2?kwFind(q).filter(w=>w.en.toLowerCase()!==q.toLowerCase()&&!/\s/.test(w.en)).slice(0,8):[];e.innerHTML=FP.ol.map((w,i)=>`<button class="chip" onclick="fpPickO(${i})">${esc(w.en)} <small>${esc(w.ar||'')}</small></button>`).join('')}
+function fpSetObj(v){FP.obj=v;fpOl();fpRes()}
+function fpPickO(i){const w=FP.ol&&FP.ol[i];if(!w)return;FP.obj=w.en;const el=$('#fpObj');if(el)el.value=w.en;fpOl();fpRes()}
+function fpSetEx(v){FP.extra=v;fpRes()}
+function fpSet(k,v){FP[k]=v;fpP($('#fBody'))}
+function fpRes(){
+  const o=$('#fpRes');if(!o)return;
+  if(!FP.v){o.innerHTML=`<div class="ngwarn">Pilih kata kerja dulu.</div>`;FP.cur='';return}
+  const tail=fpTail(),s=fpGen(FP.v,FP.subj,FP.tense,FP.type,tail);FP.cur=s;
+  const ob=FP.obj.trim().toLowerCase(),on=ob&&kwIdx().find(w=>String(w.en).toLowerCase()===ob);
+  let h=`<div class="rpsum"><b class="kwen">${esc(s)}</b><button class="bsp" aria-label="Dengarkan" onclick="fpSpk(-1)">${SPK}</button><span class="ba">Arti kata: ${esc(FP.v.v1)} = ${esc(FP.v.id)} (${esc(FP.v.p1)})${on?'; '+esc(on.en)+' = '+esc(on.ar||''):''}</span></div>`
+  +`<p class="note">Kalimat disusun dari pola, bukan dari makna. Cek apakah kata-katanya cocok (misalnya orang tidak “minum meja”). Arti kalimat utuh tidak tersedia di sini, pakai tab AI untuk itu.</p>`
+  +`<div class="acts"><button class="btn" onclick="fpAll()">${FP.all?'Sembunyikan semua bentuk':'Lihat semua bentuk (15 kalimat)'}</button></div>`;
+  if(FP.all){
+    FP.rows=[];let r='';
+    FPTENSE.forEach(([tk,tn])=>FPTYPE.forEach(([yk,yn])=>{const t=fpGen(FP.v,FP.subj,tk,yk,tail);FP.rows.push(t);r+=`<div class="rpsum"><span class="tag">${tn} · ${yn}</span> <b>${esc(t)}</b><button class="bsp" aria-label="Dengarkan" onclick="fpSpk(${FP.rows.length-1})">${SPK}</button></div>`}));
+    h+=r;
+  }
+  o.innerHTML=h;
+}
+function fpAll(){FP.all=!FP.all;fpRes()}
+function fpSpk(i){const t=i<0?FP.cur:FP.rows[i];if(!t)return;rcAbort();speakPhr([{key:hk(t),text:t}])}
+/* --- 3. AI --- */
+function fsA(b){
+  b.innerHTML=`<div class="rbox"><h3>Dengan AI (online)</h3><p class="note">Pilih 2–4 kata, lalu AI menyusun 3 kalimat lengkap dengan arti dan cara baca. Butuh internet dan kunci Gemini (diatur di menu Ngobrol).</p>${kwPickerHtml()}
   <h4 class="ngh">Tingkat bahasa</h4><div class="chips">${Object.keys(NGLV).map(k=>`<button class="chip${NGC.level===k?' on':''}" onclick="ngLv('${k}')">${NGLV[k][0]} · ${NGLV[k][1]}</button>`).join('')}</div>
   <div class="acts"><button class="btn pri" id="kwGo" onclick="kwGen()">Buat kalimat</button></div></div><div id="kwOut"></div><div id="kwSv"></div>`;
   kwSel();kwList();kwOut();kwSaved();
 }
 
-function setMode(m){PKR=null;M=m;go(m==='k'?'k':m==='l'?'q':m==='w'?'w':m==='m'?'m':m==='p'?'p':m==='z'?'z':m==='h'?'h':m==='o'?'o':'b')}
+function setMode(m){PKR=null;M=m;go(m==='k'?'k':m==='l'?'q':m==='w'?'w':m==='m'?'m':m==='p'?'p':m==='z'?'z':m==='h'?'h':m==='o'?'o':m==='f'?'f':'b')}
 function applyMode(){
   document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===M));
   document.querySelectorAll('nav button').forEach(b=>{b.hidden=!b.dataset.m.includes(M)});
@@ -2276,7 +2448,7 @@ function applyMode(){
 }
 const bkBox=()=>`<div class="rbox"><h3>Cadangan suara</h3><p class="note">Rekaman tersimpan di peramban pada perangkat ini. Simpan cadangan agar tidak hilang saat data peramban dihapus, atau untuk memindahkan ke HP lain.</p><div class="bk"><button class="btn" onclick="bkExport()">Simpan cadangan</button><button class="btn" onclick="$('#bkf').click()">Pulihkan cadangan</button></div></div>`;
 if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>{};
-nBadge();go(M==='k'?'k':M==='l'?'q':M==='w'?'w':M==='m'?'m':M==='p'?'p':M==='z'?'z':M==='h'?'h':M==='o'?'o':'b');dbOpen();
+nBadge();go(M==='k'?'k':M==='l'?'q':M==='w'?'w':M==='m'?'m':M==='p'?'p':M==='z'?'z':M==='h'?'h':M==='o'?'o':M==='f'?'f':'b');dbOpen();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
 </script>
 </body>
