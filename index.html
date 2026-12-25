@@ -224,7 +224,7 @@ textarea.ngin{resize:vertical;min-height:56px}
   <button class="hbtn" id="rate" onclick="cyc()">Suara: Normal</button>
   <button class="hbtn ic" id="srch" onclick="openS()" aria-label="Cari kata"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
 </header>
-<div id="mode" role="group" aria-label="Pilih materi"><button data-m="v" onclick="setMode('v')">Kata Kerja<small>500 verb · V1 V2 V3</small></button><button data-m="k" onclick="setMode('k')">Percakapan<small>491 kalimat · 21 topik</small></button><button data-m="w" onclick="setMode('w')">Kosakata<small>500 kata · 5 kategori</small></button><button data-m="l" onclick="setMode('l')">Latihan<small>Soal ABCD · Esai · Listening</small></button><button data-m="m" onclick="setMode('m')">Materi<small>2.000+ kalimat · grammar · kata</small></button><button data-m="p" onclick="setMode('p')">Main peran<small>Percakapan dengan suara</small></button><button data-m="h" onclick="setMode('h')">Hafalan<small>5 kalimat sehari</small></button><button data-m="z" onclick="setMode('z')">Paket<small>Belajar harian 60 / 90 hari</small></button><button data-m="o" onclick="setMode('o')">Ngobrol<small>Bebas dengan AI · online</small></button></div>
+<div id="mode" role="group" aria-label="Pilih materi"><button data-m="v" onclick="setMode('v')">Kata Kerja<small>500 verb · V1 V2 V3</small></button><button data-m="k" onclick="setMode('k')">Percakapan<small>491 kalimat · 21 topik</small></button><button data-m="w" onclick="setMode('w')">Kosakata<small>500 kata · 5 kategori</small></button><button data-m="l" onclick="setMode('l')">Latihan<small>Soal ABCD · Esai · Listening</small></button><button data-m="m" onclick="setMode('m')">Materi<small>2.000+ kalimat · grammar · kata</small></button><button data-m="p" onclick="setMode('p')">Main peran<small>Percakapan dengan suara</small></button><button data-m="h" onclick="setMode('h')">Hafalan<small>5 kalimat sehari</small></button><button data-m="z" onclick="setMode('z')">Paket<small>Belajar harian 60 / 90 hari</small></button><button data-m="o" onclick="setMode('o')">Ngobrol<small>Ngobrol &amp; rangkai kata · online</small></button></div>
 </div>
 <main>
   <section id="s-b" class="on">
@@ -1899,7 +1899,7 @@ const NGLV={a2:['Mudah','A2'],b1:['Menengah','B1'],b2:['Lanjut','B2']};
 function ngSaveC(){try{localStorage.setItem(NGK,JSON.stringify(NGC))}catch(e){toast('Pengaturan tidak bisa disimpan di peramban ini.')}}
 function ngSaveX(){NGX=NGX.slice(-150);try{localStorage.setItem(NGF,JSON.stringify(NGX))}catch(e){}}
 const ngRes=t=>{const r=$('#ngRes');if(r&&!RCS)r.textContent=t};
-function ngHalt(){NG.tk++;try{if(NG.ctl)NG.ctl.abort()}catch(_){}NG.ctl=null;NG.busy=false}
+function ngHalt(){NG.tk++;try{if(NG.ctl)NG.ctl.abort()}catch(_){}NG.ctl=null;NG.busy=NG.kbusy=false}
 class NgErr extends Error{constructor(m,c){super(m);this.code=c}}
 const ngNorm=s=>String(s).toLowerCase().replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim();
 
@@ -2070,6 +2070,7 @@ function rO(){
   if(v==='sum')return rOsum(o);
   if(v==='set')return rOset(o);
   if(v==='fix')return rOfix(o);
+  if(v==='kata')return rOkata(o);
   rOhome(o);
 }
 function rOhome(o){
@@ -2081,7 +2082,7 @@ function rOhome(o){
   +`<h4 class="ngh">Topik (boleh kosong)</h4><input id="ngTp" class="ngin" maxlength="80" placeholder="Bebas, atau ketik: liburan, kerja, makanan…" value="${esc(NG.topic)}" oninput="NG.topic=this.value" autocomplete="off">`
   +`<h4 class="ngh">Tingkat bahasa AI</h4><div class="chips">${Object.keys(NGLV).map(k=>`<button class="chip${NGC.level===k?' on':''}" onclick="ngLv('${k}')">${NGLV[k][0]} · ${NGLV[k][1]}</button>`).join('')}</div>`
   +`<div class="acts"><button class="btn pri" onclick="ngStart()"${ok?'':' disabled'}>Mulai ngobrol</button></div>`
-  +`<div class="acts"><button class="btn" onclick="ngView('set')">Pengaturan</button><button class="btn" onclick="ngView('fix')">Koreksi saya${NGX.length?' ('+NGX.length+')':''}</button></div></div>`;
+  +`<div class="acts"><button class="btn" onclick="ngView('set')">Pengaturan</button><button class="btn" onclick="ngView('fix')">Koreksi saya${NGX.length?' ('+NGX.length+')':''}</button></div><div class="acts"><button class="btn" onclick="ngView('kata')">Rangkai kata jadi kalimat</button></div></div>`;
 }
 function rOchat(o){
   o.innerHTML=ngHdr('Ngobrol')+`<div class="ngtop"><label><input type="checkbox" ${NGC.auto?'checked':''} onchange="ngTog('auto',this.checked)"> Suara otomatis</label><label><input type="checkbox" ${NGC.send?'checked':''} onchange="ngTog('send',this.checked)"> Kirim otomatis setelah bicara</label></div>`
@@ -2159,6 +2160,113 @@ async function ngTest(){
 function ngSetModel(v){NGC.model=String(v||'').trim().replace(/^models\//,'');ngSaveC();toast(NGC.model?'Model: '+NGC.model:'Model otomatis.');rO()}
 function ngPick(i){const n=NG.models&&NG.models[i];if(n)ngSetModel(n)}
 async function ngDelKey(){if(!await kotak('Hapus kunci?',{ket:'Kunci dihapus dari HP ini. Kamu bisa menempelkannya lagi nanti.',oke:'Hapus'}))return;NGC.key='';NGC.model='';NG.models=null;NG.tst='';ngSaveC();rO()}
+
+/* RANGKAI KATA: pilih 2-4 kata, AI menyusun kalimat (butuh internet) */
+const NGS_K='latihverbkalimat';let NGS=[];
+try{const o=JSON.parse(localStorage.getItem(NGS_K)||'null');if(Array.isArray(o))NGS=o.filter(x=>x&&typeof x.en==='string'&&x.en)}catch(e){}
+function kwSaveS(){NGS=NGS.slice(-150);try{localStorage.setItem(NGS_K,JSON.stringify(NGS))}catch(e){}}
+Object.assign(NG,{kw:[],kq:'',kl:[],kres:null,kbusy:false,kerr:''});
+let KWI=null;
+function kwIdx(){
+  if(KWI)return KWI;const m=new Map();
+  WD.forEach(c=>c.items.forEach(r=>{const k=String(r.en).toLowerCase();if(!m.has(k))m.set(k,{en:r.en,ar:r.ar})}));
+  V.forEach(r=>{const k=String(r.v1).toLowerCase();if(!m.has(k))m.set(k,{en:r.v1,ar:r.id})});
+  KWI=[...m.values()];return KWI;
+}
+function kwFind(q){
+  q=q.trim().toLowerCase();if(!q)return[];const a=[],b=[];
+  kwIdx().forEach(w=>{const e=String(w.en).toLowerCase();if(e.startsWith(q))a.push(w);else if(e.includes(q)||String(w.ar||'').toLowerCase().includes(q))b.push(w)});
+  return a.concat(b).slice(0,24);
+}
+function kwSel(){
+  const e=$('#kwSel');if(!e)return;
+  e.innerHTML=`<div class="rpinfo">Kata pilihanmu (${NG.kw.length}/4, minimal 2):</div><div class="chips">${NG.kw.length?NG.kw.map((w,i)=>`<button class="chip on" onclick="kwDel(${i})">${esc(w)} ✕</button>`).join(''):'<span class="stt">Belum ada kata. Cari di bawah, atau ketik sendiri.</span>'}</div>`;
+}
+function kwList(){
+  const e=$('#kwList');if(!e)return;
+  NG.kl=kwFind(NG.kq);
+  e.innerHTML=NG.kl.map((w,i)=>`<button class="chip" onclick="kwPick(${i})">${esc(w.en)} <small>${esc(w.ar||'')}</small></button>`).join('')||(NG.kq.trim()?'<span class="stt">Tidak ada yang cocok. Ketuk “＋ Pakai tulisan ini” untuk memakai kata itu.</span>':'');
+}
+function kwSearch(v){NG.kq=v;kwList()}
+function kwAddW(w){
+  w=String(w||'').replace(/\s+/g,' ').trim().slice(0,30);if(!w)return;
+  if(NG.kw.some(x=>x.toLowerCase()===w.toLowerCase())){toast('Kata itu sudah dipilih.');return}
+  if(NG.kw.length>=4){toast('Maksimal 4 kata. Hapus salah satu dulu.');return}
+  NG.kw.push(w);kwSel();
+}
+function kwPick(i){const w=NG.kl[i];if(w)kwAddW(w.en)}
+function kwAddTyped(){const el=$('#kwQ');if(!el)return;kwAddW(el.value);el.value='';NG.kq='';kwList()}
+function kwDel(i){NG.kw.splice(i,1);kwSel()}
+function kwRandom(){
+  const L=kwIdx().filter(w=>/^[a-z]+$/i.test(w.en)&&w.en.length>2);NG.kw=[];
+  while(NG.kw.length<3){const w=L[rnd(L.length)].en;if(!NG.kw.some(x=>x.toLowerCase()===w.toLowerCase()))NG.kw.push(w)}
+  kwSel();
+}
+function kwParse(j){
+  const c=j&&j.candidates&&j.candidates[0];
+  if(!c){const br=j&&j.promptFeedback&&j.promptFeedback.blockReason;throw new NgErr(br?'Kata-kata itu diblokir oleh filter Gemini. Coba kata lain.':'Gemini tidak memberi jawaban. Ketuk Coba lagi.','empty')}
+  const t=((c.content&&c.content.parts)||[]).map(p=>p.text||'').join('').trim();
+  let o=null;const s=t.replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
+  try{o=JSON.parse(s)}catch(_){const m=s.match(/\{[\s\S]*\}/);if(m)try{o=JSON.parse(m[0])}catch(_2){}}
+  const a=o&&Array.isArray(o.items)?o.items:(Array.isArray(o)?o:[]);
+  const L=a.filter(x=>x&&typeof x.en==='string'&&x.en.trim()).slice(0,4).map(x=>({en:x.en.replace(/[*_`#]/g,'').trim(),id:String(x.id||'').trim(),pr:String(x.pr||'').trim(),note:String(x.note||'').trim()}));
+  if(!L.length)throw new NgErr('Hasil tidak terbaca. Ketuk Coba lagi.','empty');
+  return L;
+}
+async function kwGen(){
+  if(NG.kbusy)return;
+  if(NG.kw.length<2){toast('Pilih minimal 2 kata.');return}
+  if(!navigator.onLine){toast('Tidak ada internet. Menu ini butuh online.');return}
+  if(!NGC.key){toast('Atur kunci Gemini dulu.');ngView('set');return}
+  const tk=++NG.tk;NG.kbusy=true;NG.kerr='';kwOut();
+  try{
+    if(!NGC.model){
+      const L=await ngModels();if(tk!==NG.tk)return;
+      NG.models=L;if(!L.length)throw new NgErr('Kunci ini tidak punya model Gemini yang bisa dipakai. Buka Pengaturan lalu coba kunci lain.','nomodel2');
+      NGC.model=L[0];ngSaveC();
+    }
+    const lv={a2:'A2 (simple words, short sentences)',b1:'B1 (everyday vocabulary, clear sentences)',b2:'B2 (natural, richer vocabulary)'}[NGC.level]||'B1';
+    const sys='You help an Indonesian learner build English sentences. Learner level: CEFR '+lv+'. The learner gives 2 to 4 words. Write 3 different natural sentences, each using ALL the given words (you may change word forms, e.g. verb tense or plural). Sentence 1 is the simplest, sentence 3 a bit richer. If a given word is Indonesian, use its English equivalent. For each sentence give: en (the English sentence), id (natural Indonesian translation), pr (pronunciation respelling for Indonesian readers, e.g. "Ai gou tu skul"; use é for the e in "sate", e for the schwa, eu for "er", aé for the a in "ask"), note (one short Indonesian tip about the grammar used, max 1 sentence, may be empty). Plain text only. Output ONLY JSON: {"items":[{"en":"","id":"","pr":"","note":""}]}.';
+    const j=await ngFetch('models/'+encodeURIComponent(NGC.model)+':generateContent',{systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:'Words: '+NG.kw.join(', ')}]}],generationConfig:{temperature:0.9,responseMimeType:'application/json'}});
+    if(tk!==NG.tk)return;
+    NG.kres={w:NG.kw.slice(),items:kwParse(j)};NG.kbusy=false;
+  }catch(e){
+    if(tk!==NG.tk||(e&&e.code==='abort'))return;
+    NG.kbusy=false;if(e&&e.code==='nomodel')NGC.model='',ngSaveC();
+    NG.kerr=(e instanceof NgErr)?e.message:'Terjadi kesalahan: '+String(e&&e.message||e).slice(0,120);
+  }
+  if(cur==='o'&&NG.view==='kata')kwOut();
+}
+function kwOut(){
+  const e=$('#kwOut');if(!e)return;const g=$('#kwGo');if(g)g.disabled=NG.kbusy;
+  let h='';
+  if(NG.kbusy)h=`<div class="bub ngtyp"><span class="who">AI</span><i>sedang menyusun kalimat…</i></div>`;
+  else if(NG.kerr)h=`<div class="ngerr">${esc(NG.kerr)} <button class="btn" onclick="kwGen()">Coba lagi</button></div>`;
+  else if(NG.kres)h=`<p class="note">Dari kata: <b>${esc(NG.kres.w.join(', '))}</b></p>`+NG.kres.items.map((x,i)=>`<div class="rpsum"><b class="kwen">${esc(x.en)}</b><button class="bsp" aria-label="Dengarkan" onclick="kwSpk(${i})">${SPK}</button>${x.pr?`<span class="pr" style="display:block;margin-top:2px">(${esc(x.pr)})</span>`:''}<span class="ba">${esc(x.id)}</span>${x.note?`<span class="ba">💡 ${esc(x.note)}</span>`:''}<div class="acts"><button class="mini${NGS.some(s=>s.en===x.en)?' ok':''}" onclick="kwSv(${i})">${NGS.some(s=>s.en===x.en)?'✓ Tersimpan':'Simpan'}</button></div></div>`).join('')+`<div class="acts"><button class="btn" onclick="kwGen()">Buat kalimat lain</button></div><p class="note">Kalimat, arti, dan cara baca dibuat AI, jadi kadang kurang pas. Cek lagi kalau ragu.</p>`;
+  e.innerHTML=h;
+}
+function kwSpk(i){const x=NG.kres&&NG.kres.items[i];if(!x)return;rcAbort();speakPhr([{key:hk(x.en),text:x.en}])}
+function kwSv(i){
+  const x=NG.kres&&NG.kres.items[i];if(!x)return;
+  if(NGS.some(s=>s.en===x.en)){toast('Sudah tersimpan.');return}
+  NGS.push({en:x.en,id:x.id,pr:x.pr,w:NG.kres.w,d:dkey()});kwSaveS();kwOut();kwSaved();toast('Kalimat disimpan.');
+}
+function kwSaved(){
+  const e=$('#kwSv');if(!e)return;
+  e.innerHTML=NGS.length?`<h4 class="ngh">Kalimat tersimpan (${NGS.length})</h4>`+[...NGS].map((x,i)=>[x,i]).reverse().map(([x,i])=>`<div class="rpsum"><b class="kwen">${esc(x.en)}</b><button class="bsp" aria-label="Dengarkan" onclick="kwSpkS(${i})">${SPK}</button>${x.pr?`<span class="pr" style="display:block;margin-top:2px">(${esc(x.pr)})</span>`:''}<span class="ba">${esc(x.id||'')}</span><span class="ba">Kata: ${esc((x.w||[]).join(', '))}</span><div class="acts"><button class="mini" onclick="kwDelS(${i})">Hapus</button></div></div>`).join(''):'';
+}
+function kwSpkS(i){const x=NGS[i];if(!x)return;rcAbort();speakPhr([{key:hk(x.en),text:x.en}])}
+function kwDelS(i){NGS.splice(i,1);kwSaveS();kwSaved();kwOut()}
+function rOkata(o){
+  o.innerHTML=ngHdr('Rangkai kata')+`<div class="rbox"><h3>Kata jadi kalimat</h3><p class="note">Pilih 2–4 kata (cari di kosakata aplikasi, atau ketik sendiri), lalu AI menyusun kalimat dari kata-kata itu. <b>Butuh internet.</b></p>
+  <div id="kwSel"></div>
+  <input id="kwQ" class="ngin" placeholder="Cari kata (Inggris atau Indonesia)…" oninput="kwSearch(this.value)" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="30" value="${esc(NG.kq)}">
+  <div class="acts"><button class="btn" onclick="kwAddTyped()">＋ Pakai tulisan ini</button><button class="btn" onclick="kwRandom()">🎲 Acak 3 kata</button></div>
+  <div id="kwList" class="chips"></div>
+  <h4 class="ngh">Tingkat bahasa</h4><div class="chips">${Object.keys(NGLV).map(k=>`<button class="chip${NGC.level===k?' on':''}" onclick="ngLv('${k}')">${NGLV[k][0]} · ${NGLV[k][1]}</button>`).join('')}</div>
+  <div class="acts"><button class="btn pri" id="kwGo" onclick="kwGen()">Buat kalimat</button></div></div><div id="kwOut"></div><div id="kwSv"></div>`;
+  kwSel();kwList();kwOut();kwSaved();
+}
 
 function setMode(m){PKR=null;M=m;go(m==='k'?'k':m==='l'?'q':m==='w'?'w':m==='m'?'m':m==='p'?'p':m==='z'?'z':m==='h'?'h':m==='o'?'o':'b')}
 function applyMode(){
