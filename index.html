@@ -2325,7 +2325,7 @@ function rOset(o){
 function ngSaveKey(){
   const el=$('#ngKey'),v=(el&&el.value||'').replace(/\s+/g,'');
   if(!v){toast(NGC.key?'Kunci lama tetap dipakai.':'Tempel kuncinya dulu.');return}
-  if(!/^[A-Za-z0-9_\-]{20,}$/.test(v)){toast('Kunci tampak tidak valid. Salin ulang tanpa spasi.');return}
+  if(!/^[A-Za-z0-9_.\-]{20,}$/.test(v)){toast('Kunci tampak tidak valid. Salin ulang tanpa spasi.');return}
   NGC.key=v;NGC.model='';NG.models=null;NG.tst='Kunci tersimpan. Ketuk “Tes kunci & cari model”.';ngSaveC();toast('Kunci disimpan di HP ini.');rO();
 }
 async function ngTest(){
