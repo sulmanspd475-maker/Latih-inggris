@@ -1303,8 +1303,73 @@ function mGroups(di){
   });
   return g;
 }
+/* STABILO: sorot kata yang sedang dibahas di bagian itu */
+const HV="(?:have|has|had|having|haven['’]t|hasn['’]t|hadn['’]t|[A-Za-z]+['’]ve|[A-Za-z]+['’]d(?= better)|[A-Za-z]+['’]s got)";
+const HLR=[
+ ['havepola',/Pola lain yang mirip/,null,"(?:need to|needs to|needn['’]t|ought to|should|must|supposed to|not allowed to|allowed to|able to|would rather|used to|want to|wants to|about to|time to|going to)"],
+ ['havepola',null,null,HV],
+ ['singkatan',null,null,"(?:[A-Za-z]+(?:['’][A-Za-z]+)+|['’]cause|\\b(?:gonna|wanna|gotta|lemme|gimme|dunno|kinda)|doin['’])"],
+ ['pola',null,/^have/i,HV],
+ ['pola',null,/^do /i,"(?:do|does|did|done|doing|don['’]t|doesn['’]t|didn['’]t)"],
+ ['pola',null,/^go /i,"(?:go|goes|went|gone|going)"],
+ ['pola',null,/am \/ is \/ are/i,"(?:am|is|are|I['’]m|[A-Za-z]+['’]re|[A-Za-z]+['’]s)"],
+ ['pola',null,/was \/ were/i,"(?:was|were)"],
+ ['pola',null,/been/i,"(?:been)"],
+ ['pola',null,/being/i,"(?:being)"],
+ ['grammar',/Kata Of|Of$/,null,"of"],
+ ['grammar',/To, For, Since/,/^To$/,"to"],
+ ['grammar',/To, For, Since/,/^For$/,"for"],
+ ['grammar',/To, For, Since/,/^Since$/,"since"],
+ ['grammar',/To, For, Since/,null,"(?:for|since)"],
+ ['grammar',/Kata Depan Lainnya/,/\+ (At|In|With|About|To|For|From|On)$/i,null],
+ ['grammar',/At, In, On/,null,"(?:at|in|on)"],
+ ['grammar',/Like/,null,"(?:like|likes|liked|would like)"],
+ ['grammar',/Looking For/,/Search/,"(?:search|searches|searched|searching)"],
+ ['grammar',/Looking For/,/Find/,"(?:look(?:s|ed|ing)? for|find|finds|found|finding)"],
+ ['grammar',/Looking For/,null,"(?:look(?:s|ed|ing)?(?: for)?)"],
+ ['grammar',/Both, Either/,/^Both$/,"both"],
+ ['grammar',/Both, Either/,/^Either$/,"either"],
+ ['grammar',/Both, Either/,/^Neither$/,"neither"],
+ ['grammar',/Both, Either/,null,"(?:both|either|neither|all|none|each|every|another|other|others)"],
+ ['grammar',/To Be/,null,"(?:am|is|are|was|were|[A-Za-z]+['’]m|[A-Za-z]+['’]re|[A-Za-z]+['’]s|isn['’]t|aren['’]t|wasn['’]t|weren['’]t)"],
+ ['grammar2',/Used to/,null,"(?:used to|get used to|got used to|getting used to|be used to|am used to|is used to|are used to|was used to)"],
+ ['grammar2',/Causative/,null,"(?:have|has|had|having|get|gets|got|getting)"],
+ ['grammar2',/Wish/,null,"(?:wish|wishes|wished|if only)"],
+ ['gramwa',null,/Do vs Make/,"(?:do|does|did|done|doing|make|makes|made|making)"],
+ ['gramwa',null,/Say, tell/,"(?:say|says|said|saying|tell|tells|told|telling|speak|speaks|spoke|spoken|speaking|talk|talks|talked|talking)"],
+ ['gramwa',null,/Few vs/,"(?:a few|few|a little|little)"],
+ ['gramwa',null,/For vs Since/,"(?:for|since)"],
+ ['gramwa',null,/Although/,"(?:although|but|however|though)"],
+ ['gramwa',null,/Wish vs Hope/,"(?:wish|wishes|wished|hope|hopes|hoped)"],
+ ['gramwa',null,/Being vs Been/,"(?:being|been)"],
+ ['gramwa',null,/Let.s/,"(?:let['’]s)"],
+ ['gramwa',null,/going to/,"(?:going to|[A-Za-z]+['’]m going to|will|won['’]t|[A-Za-z]+['’]ll)"]
+];
+const HLC={};
+function mCtx(di,bi){const b=MT[di].b;let h1='',h2='';for(let i=0;i<=bi;i++){if(b[i][0]==='h'){if(b[i][1]===1){h1=b[i][2];h2=''}else if(b[i][1]===2)h2=b[i][2]}}return [h1,h2]}
+function mHlRe(di,bi){
+  const id=MT[di].id,c=mCtx(di,bi),ck=id+'|'+c[0]+'|'+c[1];
+  if(ck in HLC)return HLC[ck];
+  let re=null;
+  for(const r of HLR){
+    if(r[0]!==id)continue;
+    if(r[1]&&!r[1].test(c[0]+' '+c[1]))continue;
+    if(r[2]&&!r[2].test(c[1]))continue;
+    let src=r[3];
+    if(src==null){const m=/\+ (\w+)$/.exec(c[1]);src=m?m[1].toLowerCase():null}
+    if(!src)continue;
+    re=new RegExp('(?<![A-Za-z])'+src+'(?![A-Za-z])','gi');break;
+  }
+  return HLC[ck]=re;
+}
+function mHlEn(di,bi,en){
+  const re=mHlRe(di,bi);if(!re)return esc(en);
+  re.lastIndex=0;let o='',i=0,m;
+  while((m=re.exec(en))){if(!m[0]){re.lastIndex++;continue}o+=esc(en.slice(i,m.index))+'<mark>'+esc(m[0])+'</mark>';i=m.index+m[0].length}
+  return o+esc(en.slice(i));
+}
 const mRow=(di,bi,ri,en,pr,ar,tag)=>{const ref='m:'+di+'.'+bi+'.'+ri;
-  return `<div class="row" style="cursor:default"><div class="rw">${tag?'<span class="mtag">'+esc(tag)+'</span>':''}<b>${esc(en)}</b></div>${pr?`<div class="r2" style="color:var(--say)">${esc(pr)}</div>`:''}<div class="ar2">${esc(ar)}</div><div class="sadd">${nBtn(ref,'mini')}</div><button class="sp" onclick="nSay('${ref}')" aria-label="Dengar">${SPK}</button></div>`};
+  return `<div class="row" style="cursor:default"><div class="rw">${tag?'<span class="mtag">'+esc(tag)+'</span>':''}<b>${mHlEn(di,bi,en)}</b></div>${pr?`<div class="r2" style="color:var(--say)">${esc(pr)}</div>`:''}<div class="ar2">${esc(ar)}</div><div class="sadd">${nBtn(ref,'mini')}</div><button class="sp" onclick="nSay('${ref}')" aria-label="Dengar">${SPK}</button></div>`};
 function mBlk(di,b,bi){
   const k=b[0];
   if(k==='p'){const t=b[1];
