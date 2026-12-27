@@ -407,7 +407,28 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clea
 function hdr(){$('#hc').textContent='Hafal '+Object.keys(store).length+'/'+V.length}
 
 /* suara */
-const RATES=[[0.65,'Lambat'],[0.9,'Normal'],[1.1,'Cepat']];let ri=1;
+const RATES=[[0.7,'Lambat'],[0.95,'Normal'],[1.1,'Cepat']];let ri=1;
+const VPK='latihverbvoice';let VSEL='';try{VSEL=localStorage.getItem(VPK)||''}catch(e){}
+const vScore=v=>{const n=v.name||'',l=String(v.lang||'').replace('_','-');let s=0;if(/^en-US/i.test(l))s+=10;else if(/^en-GB/i.test(l))s+=8;else if(/^en-AU/i.test(l))s+=6;else if(/^en/i.test(l))s+=3;else return -99;if(/natural|neural|online|premium|enhanced|wavenet|studio/i.test(n))s+=20;if(/google/i.test(n))s+=6;if(v.localService===false)s+=8;if(/compact|espeak|robot|novelty/i.test(n))s-=20;return s};
+function vPick(){
+  if(!('speechSynthesis' in window))return null;
+  const vs=speechSynthesis.getVoices();
+  if(VSEL){const x=vs.find(v=>v.voiceURI===VSEL||v.name===VSEL);if(x)return x}
+  let b=null,bs=-1;vs.forEach(v=>{const s=vScore(v);if(s>bs){bs=s;b=v}});return b;
+}
+let VPL=[];
+function vpSet(i){const x=i>=0?VPL[i]:null;VSEL=x?(x.voiceURI||x.name):'';try{if(VSEL)localStorage.setItem(VPK,VSEL);else localStorage.removeItem(VPK)}catch(e){}vpOpen();say('Hello! Nice to meet you. How are you doing today?')}
+function vpClose(){const e=$('#vpBox');if(e)e.remove()}
+function vpOpen(){
+  vpClose();
+  const vs=('speechSynthesis' in window?speechSynthesis.getVoices():[]).filter(v=>vScore(v)>-99).sort((a,b)=>vScore(b)-vScore(a));
+  VPL=vs;const cu=vPick();
+  const d=document.createElement('div');d.id='vpBox';d.setAttribute('style','position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center');
+  d.innerHTML=`<div style="background:var(--bg,#fff);width:100%;max-width:560px;max-height:82vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px"><div class="rpinfo"><b>Pilih suara bahasa Inggris</b> <button class="mini" onclick="vpClose()">Tutup</button></div><p class="note">Ketuk satu suara untuk mencoba dan memakainya. Suara berlabel <b>online</b> atau <b>natural</b> biasanya lebih hidup. Daftar ini berasal dari HP kamu; menambah suara baru bisa lewat Pengaturan HP, bagian teks-ke-suara.</p>`
+   +`<button class="mc${VSEL?'':' on'}" onclick="vpSet(-1)">Otomatis (pilih yang terbaik)<small>${cu?esc(cu.name)+' · '+esc(cu.lang):'Belum ada suara terdeteksi'}</small></button>`
+   +(vs.length?vs.map((v,i)=>`<button class="mc${VSEL&&(v.voiceURI===VSEL||v.name===VSEL)?' on':''}" onclick="vpSet(${i})">${esc(v.name)}<small>${esc(v.lang)}${v.localService===false?' · online':''}</small></button>`).join(''):'<p class="empty">Daftar suara belum siap. Tutup, tunggu sebentar, lalu buka lagi.</p>')+`</div>`;
+  document.body.appendChild(d);
+}
 function cyc(){ri=(ri+1)%3;$('#rate').textContent='Suara: '+RATES[ri][1]}
 let stopFlag=true;
 function say(text,cb,isAuto){
@@ -416,8 +437,8 @@ function say(text,cb,isAuto){
   speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(text);u.lang='en-US';
   const vs=speechSynthesis.getVoices();
-  const v=vs.find(x=>x.lang==='en-US')||vs.find(x=>x.lang&&x.lang.startsWith('en'));
-  if(v)u.voice=v;u.rate=RATES[ri][0];
+  const v=vPick();
+  if(v){u.voice=v;u.lang=v.lang||'en-US'}u.rate=RATES[ri][0];u.pitch=1;
   if(cb){u.onend=cb;u.onerror=cb}
   speechSynthesis.speak(u);
 }
@@ -490,7 +511,7 @@ function rHub(){
     o=`<p class="note">Penjelasan untuk dibaca dan dipahami: rumus grammar, tensis, cara baca, dan bacaan.</p>`+sb;
     o+=hGrp('Grammar')+hMt(['grammar','grammar2','gramwa','singkatan'])+hCard('Tensis','Ringkasan tense dan rumusnya','hOpenG(\'x\')');
     o+=hGrp('Kata & pola')+hMt(['npcp','pola','havepola']);
-    o+=hGrp('Bunyi & bacaan')+hCard('Cara baca','Panduan bunyi huruf dan kata','hOpenG(\'g\')')+hMt(['bacaan']);
+    o+=hGrp('Bunyi & bacaan')+hCard('Cara baca','Panduan bunyi huruf dan kata','hOpenG(\'g\')')+hMt(['bacaan'])+hCard('Pilih suara','Cari suara Inggris yang paling natural di HP kamu','vpOpen()');
   }else{
     o=`<p class="note">Semua alat latihan di satu tempat.</p>`+sb;
     o+=hGrp('Uji kemampuan')+hCard('Soal ABCD','Pilihan ganda','setMode(\'l\')')+hCard('Esai','Menulis jawaban sendiri','setMode(\'l\');go(\'e\')')+hCard('Listening','Dengar lalu jawab','setMode(\'l\');go(\'n\')');
@@ -852,6 +873,8 @@ function speakPhr(items,cb,isAuto){
     if(i>=items.length){if(cb)cb();return}
     const it=items[i++];
     if(await playMine(it.key,()=>setTimeout(next,gap)))return;
+    if(my!==tok)return;
+    if(it.gem&&await playGem(it.text,()=>setTimeout(next,gap),my))return;
     if(my!==tok)return;
     say(it.text,()=>setTimeout(next,gap),true);
   };
@@ -2072,7 +2095,7 @@ document.addEventListener('click',e=>{
 },true);
 /* NGOBROL: percakapan bebas dengan AI (Gemini). Butuh internet. Kunci hanya di localStorage perangkat. */
 const NGK='latihverbai',NGF='latihverbkoreksi';
-let NGC={key:'',model:'',level:'b1',auto:1,send:1};
+let NGC={key:'',model:'',level:'b1',auto:1,send:1,gv:1};
 try{const o=JSON.parse(localStorage.getItem(NGK)||'null');if(o&&typeof o==='object')NGC=Object.assign(NGC,o)}catch(e){}
 NGC.key=typeof NGC.key==='string'?NGC.key:'';NGC.model=typeof NGC.model==='string'?NGC.model:'';
 if(!['a2','b1','b2'].includes(NGC.level))NGC.level='b1';
@@ -2174,7 +2197,7 @@ async function ngAsk(){
     const out=ngParse(j,ut);
     if(last&&last.r==='me'&&out.fix)last.fix=out.fix;
     NG.msgs.push({r:'ai',t:out.reply,ar:out.ar||''});NG.busy=false;NG.err='';
-    if(cur==='o'&&NG.view==='chat'){rOmsgs();ngRes('Giliran kamu. Ketuk Ucapkan atau ketik.');if(NGC.auto)speakPhr([{key:hk(out.reply),text:out.reply}],null,true)}
+    if(cur==='o'&&NG.view==='chat'){rOmsgs();ngRes('Giliran kamu. Ketuk Ucapkan atau ketik.');if(NGC.auto)speakPhr([{key:hk(out.reply),text:out.reply,gem:1}],null,true)}
   }catch(e){
     if(tk!==NG.tk||(e&&e.code==='abort'))return;
     NG.busy=false;
@@ -2216,7 +2239,7 @@ function ngMic(btn){
 }
 function ngSpk(i,fix){
   const m=NG.msgs[i];if(!m)return;const t=fix?(m.fix&&m.fix.better):m.t;if(!t)return;
-  rcAbort();speakPhr([{key:hk(t),text:t}]);
+  rcAbort();speakPhr([{key:hk(t),text:t,gem:1}]);
 }
 function ngUse(i){const m=NG.msgs[i];if(!m||!m.fix)return;const el=$('#ngIn');if(!el)return;el.value=m.fix.better;el.focus();toast('Kalimat dimasukkan ke kotak. Ucapkan atau kirim.')}
 function ngSv(i){
@@ -2244,7 +2267,48 @@ function ngEnd(){
 }
 function ngWho(w){NG.who=w;rO()}
 function ngLv(l){if(NGLV[l]){NGC.level=l;ngSaveC();cur==='f'?rF():rO()}}
-function ngTog(k,v){NGC[k]=v?1:0;ngSaveC()}
+function ngTog(k,v){NGC[k]=v?1:0;ngSaveC();if(k==='gv'){gemOff=false;gemPause=0;gemWarned=false}}
+/* suara natural Gemini (TTS). Kalau gagal, otomatis pakai suara HP. */
+const GEMM='gemini-2.5-flash-preview-tts',GEMC=new Map();let gemOff=false,gemPause=0,gemWarned=false;
+function pcm2wav(b64,rate){
+  const bin=atob(b64),n=bin.length,buf=new ArrayBuffer(44+n),dv=new DataView(buf);
+  const w=(o,t)=>{for(let i=0;i<t.length;i++)dv.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');dv.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);
+  dv.setUint32(24,rate,true);dv.setUint32(28,rate*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);w(36,'data');dv.setUint32(40,n,true);
+  const u=new Uint8Array(buf,44);for(let i=0;i<n;i++)u[i]=bin.charCodeAt(i);
+  return new Blob([buf],{type:'audio/wav'});
+}
+function gemWarn(m){if(gemWarned)return;gemWarned=true;toast(m)}
+async function playGem(text,cb,my){
+  if(!NGC.gv||!NGC.key||gemOff||Date.now()<gemPause||!navigator.onLine)return false;
+  try{
+    let b=GEMC.get(text);
+    if(!b){
+      if(cur==='o')ngRes('Menyiapkan suara natural…');
+      const j=await ngFetch('models/'+GEMM+':generateContent',{contents:[{parts:[{text:'Say this naturally and warmly, like a friendly person in a casual conversation: '+text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Aoede'}}}}});
+      const ps=(((j.candidates||[])[0]||{}).content||{}).parts||[];
+      const d=ps.map(x=>x&&x.inlineData).find(x=>x&&x.data);
+      if(!d)throw new NgErr('','empty');
+      const m=/rate=(\d+)/.exec(d.mimeType||'');
+      b=pcm2wav(d.data,m?+m[1]:24000);
+      GEMC.set(text,b);if(GEMC.size>30)GEMC.delete(GEMC.keys().next().value);
+      if(cur==='o'&&my===tok)ngRes('Giliran kamu. Ketuk Ucapkan atau ketik.');
+    }
+    if(my!==tok)return true;
+    const a=new Audio(URL.createObjectURL(b));curAud=a;
+    a.playbackRate=ri===0?0.8:ri===2?1.15:1;
+    a.onended=()=>{URL.revokeObjectURL(a.src);if(cb)cb()};
+    a.onerror=()=>{if(cb)cb()};
+    await a.play();
+    return true;
+  }catch(e){
+    if(my!==tok||(e&&e.code==='abort'))return true;
+    if(e&&e.code==='quota'){gemPause=Date.now()+90000;gemWarn('Jatah suara natural sedang habis. Memakai suara HP dulu.')}
+    else if(e&&(e.code==='bad'||e.code==='nomodel'||e.code==='empty'||e.code==='key')){gemOff=true;gemWarn('Suara natural Gemini belum bisa dipakai di kunci ini. Memakai suara HP.')}
+    if(cur==='o')ngRes('Giliran kamu. Ketuk Ucapkan atau ketik.');
+    return false;
+  }
+}
 
 /* ---- tampilan ---- */
 const ngHdr=t=>`<div class="rpinfo"><button class="mini" onclick="ngView('home')">‹ Beranda</button> <b>${t}</b></div>`;
@@ -2269,7 +2333,7 @@ function rOhome(o){
   +`<div class="acts"><button class="btn" onclick="ngView('set')">Pengaturan</button><button class="btn" onclick="ngView('fix')">Koreksi saya${NGX.length?' ('+NGX.length+')':''}</button></div></div>`;
 }
 function rOchat(o){
-  o.innerHTML=ngHdr('Ngobrol')+`<div class="ngtop"><label><input type="checkbox" ${NGC.auto?'checked':''} onchange="ngTog('auto',this.checked)"> Suara otomatis</label><label><input type="checkbox" ${NGC.send?'checked':''} onchange="ngTog('send',this.checked)"> Kirim otomatis setelah bicara</label></div>`
+  o.innerHTML=ngHdr('Ngobrol')+`<div class="ngtop"><label><input type="checkbox" ${NGC.auto?'checked':''} onchange="ngTog('auto',this.checked)"> Suara otomatis</label><label><input type="checkbox" ${NGC.send?'checked':''} onchange="ngTog('send',this.checked)"> Kirim otomatis setelah bicara</label><label><input type="checkbox" ${NGC.gv?'checked':''} onchange="ngTog('gv',this.checked)"> Suara natural Gemini (lebih hidup, pakai jatah kunci)</label></div>`
   +`<div class="rpinfo">${NG.topic?'Topik: '+esc(NG.topic)+' · ':'Topik bebas · '}${NGLV[NGC.level][0]} (${NGLV[NGC.level][1]})</div><div id="ngMsgs"></div>`
   +`<div class="ngbar"><textarea id="ngIn" class="ngin" rows="2" maxlength="500" placeholder="Ketik dalam bahasa Inggris…" autocomplete="off" autocapitalize="sentences"></textarea>`
   +`<div class="acts">${SR?'<button class="btn pri rcb" data-l="🎤 Ucapkan" onclick="ngMic(this)">🎤 Ucapkan</button>':''}<button class="btn" id="ngSend" onclick="ngSend()">Kirim</button></div>`
@@ -2303,7 +2367,7 @@ function rOsum(o){
 }
 function ngDel(i){NGX.splice(i,1);ngSaveX();rO()}
 async function ngDelAll(){if(!await kotak('Hapus semua koreksi?',{ket:NGX.length+' koreksi akan dihapus dari HP ini.',oke:'Hapus'}))return;NGX=[];ngSaveX();rO()}
-function ngSpkX(i){const x=NGX[i];if(!x)return;rcAbort();speakPhr([{key:hk(x.b),text:x.b}])}
+function ngSpkX(i){const x=NGX[i];if(!x)return;rcAbort();speakPhr([{key:hk(x.b),text:x.b,gem:1}])}
 function rOfix(o){
   o.innerHTML=ngHdr('Koreksi saya')+(NGX.length?`<p class="note">${NGX.length} kalimat yang pernah dikoreksi. Ketuk speaker untuk melatih ucapan versi benar.</p>`
     +[...NGX].map((x,i)=>[x,i]).reverse().map(([x,i])=>`<div class="rpsum"><span class="rph">✗ ${esc(x.w)}</span><br>✓ <b>${esc(x.b)}</b><button class="bsp" aria-label="Dengarkan" onclick="ngSpkX(${i})">${SPK}</button>${x.y?`<br><span class="ba">${esc(x.y)}</span>`:''}<div class="acts"><button class="mini" onclick="ngDel(${i})">Hapus</button></div></div>`).join('')
