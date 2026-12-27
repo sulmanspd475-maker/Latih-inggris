@@ -2131,7 +2131,8 @@ function ngSys(){
   +'Check ONLY the learner\'s latest message. If it has a real mistake (grammar, a wrong word, or unnatural phrasing), put the corrected natural sentence in fix.better and a one-sentence explanation in Indonesian in fix.why. '
   +'If the learner wrote in Indonesian, put the English version of what they meant in fix.better and set fix.why to "Ini versi bahasa Inggrisnya.". '
   +'If there is no real mistake, fix must be null. Never put corrections inside reply. '
-  +'Output ONLY a JSON object: {"reply": string, "fix": null or {"better": string, "why": string}}.';
+  +'Also give the natural Indonesian translation of your reply in "ar" (short, casual, accurate). '
+  +'Output ONLY a JSON object: {"reply": string, "ar": string, "fix": null or {"better": string, "why": string}}.';
 }
 function ngContents(){
   const c=[],st={role:'user',parts:[{text:'(Please start the conversation now.)'}]};
@@ -2146,7 +2147,7 @@ function ngParse(j,userText){
   if(!t)throw new NgErr('Jawaban kosong'+(c.finishReason?' ('+c.finishReason+')':'')+'. Ketuk Coba lagi.','empty');
   let o=null;const s=t.replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
   try{o=JSON.parse(s)}catch(_){const m=s.match(/\{[\s\S]*\}/);if(m)try{o=JSON.parse(m[0])}catch(_2){}}
-  if(!o||typeof o!=='object'||Array.isArray(o))return{reply:t.replace(/[*_`#]/g,''),fix:null};
+  if(!o||typeof o!=='object'||Array.isArray(o))return{reply:t.replace(/[*_`#]/g,''),ar:'',fix:null};
   const reply=String(o.reply==null?'':o.reply).replace(/[*_`#]/g,'').trim();
   if(!reply)throw new NgErr('Jawaban kosong. Ketuk Coba lagi.','empty');
   let fix=null;const f=o.fix;
@@ -2154,7 +2155,8 @@ function ngParse(j,userText){
     const b=String(f.better).trim();
     if(ngNorm(b)!==ngNorm(userText||''))fix={better:b,why:String(f.why||'').trim()};
   }
-  return{reply,fix};
+  const ar=String(o.ar==null?'':o.ar).replace(/[*_`#]/g,'').trim().slice(0,400);
+  return{reply,ar,fix};
 }
 
 /* ---- alur percakapan ---- */
@@ -2171,7 +2173,7 @@ async function ngAsk(){
     if(tk!==NG.tk)return;
     const out=ngParse(j,ut);
     if(last&&last.r==='me'&&out.fix)last.fix=out.fix;
-    NG.msgs.push({r:'ai',t:out.reply});NG.busy=false;NG.err='';
+    NG.msgs.push({r:'ai',t:out.reply,ar:out.ar||''});NG.busy=false;NG.err='';
     if(cur==='o'&&NG.view==='chat'){rOmsgs();ngRes('Giliran kamu. Ketuk Ucapkan atau ketik.');if(NGC.auto)speakPhr([{key:hk(out.reply),text:out.reply}],null,true)}
   }catch(e){
     if(tk!==NG.tk||(e&&e.code==='abort'))return;
@@ -2276,7 +2278,7 @@ function rOchat(o){
   rOmsgs();
 }
 function ngBub(m,i){
-  if(m.r==='ai')return `<div class="bub"><span class="who">AI</span><b>${esc(m.t)}</b><button class="bsp" aria-label="Dengarkan" onclick="ngSpk(${i})">${SPK}</button></div>`;
+  if(m.r==='ai')return `<div class="bub"><span class="who">AI</span><b>${esc(m.t)}</b><button class="bsp" aria-label="Dengarkan" onclick="ngSpk(${i})">${SPK}</button>${m.ar?`<span class="ba">${esc(m.ar)}</span>`:''}</div>`;
   let h=`<div class="bub me"><span class="who">Kamu</span><b>${esc(m.t)}</b></div>`;
   if(m.fix)h+=`<div class="ngfix"><span class="who">Mungkin maksud kamu:</span><b>${esc(m.fix.better)}</b><button class="bsp" aria-label="Dengarkan versi benar" onclick="ngSpk(${i},1)">${SPK}</button>${m.fix.why?`<span class="ba">${esc(m.fix.why)}</span>`:''}<div class="acts"><button class="mini" onclick="ngUse(${i})">Pakai di kotak</button><button class="mini${m.fix.sv?' ok':''}" onclick="ngSv(${i})">${m.fix.sv?'✓ Tersimpan':'Simpan'}</button></div></div>`;
   return h;
