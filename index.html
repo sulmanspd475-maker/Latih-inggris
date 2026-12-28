@@ -898,7 +898,7 @@ function speakPhr(items,cb,isAuto){
     const it=items[i++];
     if(await playMine(it.key,()=>setTimeout(next,gap)))return;
     if(my!==tok)return;
-    if(it.gem&&await playGem(it.text,()=>setTimeout(next,gap),my))return;
+    if(it.gem&&await playGem(it.text,()=>setTimeout(next,gap),my,it.tone))return;
     if(my!==tok)return;
     say(it.text,()=>setTimeout(next,gap),true);
   };
@@ -2119,12 +2119,12 @@ document.addEventListener('click',e=>{
 },true);
 /* NGOBROL: percakapan bebas dengan AI (Gemini). Butuh internet. Kunci hanya di localStorage perangkat. */
 const NGK='latihverbai',NGF='latihverbkoreksi';
-let NGC={key:'',model:'',level:'b1',auto:1,send:1,gv:1};
+let NGC={key:'',model:'',level:'b1',auto:1,send:1,gv:1,vn:'Aoede'};
 try{const o=JSON.parse(localStorage.getItem(NGK)||'null');if(o&&typeof o==='object')NGC=Object.assign(NGC,o)}catch(e){}
 NGC.key=typeof NGC.key==='string'?NGC.key:'';NGC.model=typeof NGC.model==='string'?NGC.model:'';
 if(!['a2','b1','b2'].includes(NGC.level))NGC.level='b1';
 let NGX=[];try{const o=JSON.parse(localStorage.getItem(NGF)||'null');if(Array.isArray(o))NGX=o.filter(x=>x&&typeof x.b==='string'&&x.b)}catch(e){}
-const NG={view:'home',who:'me',topic:'',scn:'',dq:null,msgs:[],busy:false,tk:0,ctl:null,err:'',models:null,tst:''};
+const NG={fun:0,view:'home',who:'me',topic:'',scn:'',dq:null,msgs:[],busy:false,tk:0,ctl:null,err:'',models:null,tst:''};
 const NGLV={a2:['Mudah','A2'],b1:['Menengah','B1'],b2:['Lanjut','B2']};
 function ngSaveC(){try{localStorage.setItem(NGK,JSON.stringify(NGC))}catch(e){toast('Pengaturan tidak bisa disimpan di peramban ini.')}}
 function ngSaveX(){NGX=NGX.slice(-150);try{localStorage.setItem(NGF,JSON.stringify(NGX))}catch(e){}}
@@ -2171,6 +2171,7 @@ async function ngModels(){
 function ngSys(){
   const lv={a2:'A2 (simple words, very short sentences)',b1:'B1 (everyday vocabulary, clear sentences)',b2:'B2 (natural, richer vocabulary and common idioms)'}[NGC.level]||'B1';
   return 'You are a friendly, patient English conversation partner for an Indonesian learner at CEFR level '+lv+'. '
+  +(NG.fun?'FUN MODE: Be a casual, witty, informal friend chatting in English, NOT a teacher. Use everyday slang and short punchy lines. Randomly vary your mood from message to message: sometimes joking and silly, sometimes teasing and a bit annoying (sarcastic, dramatic, pretending to be unimpressed), sometimes playfully insulting the learner with mild words like dummy, goofball, clown, potato, silly, bruh. It must always feel like friends roasting each other for laughs. HARD LIMITS: no slurs, no strong profanity, and never joke about their family, religion, race, tribe, body, disability, looks, money or anything sexual. If the learner seems sad, upset or serious, drop the teasing and be kind. Follow the learner\'s topic if they give one, otherwise pick a random fun one. ':'')
   +(ngScnO()?'ROLE-PLAY: You play '+ngScnO().ai+'. The learner plays '+ngScnO().me+'. Setting: '+ngScnO().set+' Stay in character the whole time, speak naturally in that role, and ask questions that call for realistic answers. '
    :NG.topic?'Topic: '+NG.topic+'. Stay on it, but follow the learner if they change the subject. ':'Topic: anything the learner likes; if they have no idea, suggest an easy everyday topic. ')
   +'Talk like a real person in a spoken chat: 1 to 3 short sentences, usually ending with a question that keeps the conversation going. Plain text only: no markdown, no emojis, no lists. '
@@ -2181,13 +2182,14 @@ function ngSys(){
   +'Check ONLY the learner\'s latest message. If it has a real mistake (grammar, a wrong word, or unnatural phrasing), put the corrected natural sentence in fix.better and a one-sentence explanation in Indonesian in fix.why. '
   +'If the learner wrote or spoke in Indonesian, or mixed Indonesian and English, or asks how to say something in English (for example "bahasa Inggrisnya ... apa", "gimana bilang ...", "how do I say ..."), do this: understand the meaning, teach the natural English phrase in reply (start with it, like: You can say "..."), put that English phrase in fix.better and set fix.why to "Ini versi bahasa Inggrisnya.", then add a short question so they can practice using it. Indonesian words inside a question are not mistakes. '
   +'If there is no real mistake, fix must be null. Never put corrections inside reply. '
+  +'Also give "tone": 2 to 4 English words saying how the reply should sound when read aloud by a real person, matching its emotion (examples: cheerful and excited, dry and sarcastic, curious, gently teasing, warm and calm, mock offended, laughing). '
   +'Also give the natural Indonesian translation of your reply in "ar" (short, casual, accurate). '
-  +'Output ONLY a JSON object: {"heard": string (only for audio, otherwise ""), "reply": string, "ar": string, "fix": null or {"better": string, "why": string}}.';
+  +'Output ONLY a JSON object: {"heard": string (only for audio, otherwise ""), "reply": string, "ar": string, "tone": string, "fix": null or {"better": string, "why": string}}.';
 }
 function ngContents(){
   const c=[],st={role:'user',parts:[{text:'(Please start the conversation now.)'}]};
   if(!NG.msgs.length||NG.msgs[0].r==='ai')c.push(st);
-  NG.msgs.forEach(m=>c.push(m.r==='ai'?{role:'model',parts:[{text:JSON.stringify({reply:m.t,ar:m.ar||'',fix:null})}]}:m.aud?{role:'user',parts:[{inlineData:{mimeType:m.aud.m,data:m.aud.d}},{text:'(This audio is my spoken message. I may mix English and Indonesian. Put exactly what I said in "heard", then reply to its meaning.)'}]}:{role:'user',parts:[{text:m.t+(m.alt&&m.alt.length>1?'\n[speech-recognition alternatives: '+m.alt.map(x=>'"'+x+'"').join(' | ')+']':'')}]}));
+  NG.msgs.forEach(m=>c.push(m.r==='ai'?{role:'model',parts:[{text:JSON.stringify({reply:m.t,ar:m.ar||'',tone:m.tone||'',fix:null})}]}:m.aud?{role:'user',parts:[{inlineData:{mimeType:m.aud.m,data:m.aud.d}},{text:'(This audio is my spoken message. I may mix English and Indonesian. Put exactly what I said in "heard", then reply to its meaning.)'}]}:{role:'user',parts:[{text:m.t+(m.alt&&m.alt.length>1?'\n[speech-recognition alternatives: '+m.alt.map(x=>'"'+x+'"').join(' | ')+']':'')}]}));
   return c;
 }
 function ngParse(j,userText){
@@ -2207,7 +2209,8 @@ function ngParse(j,userText){
     if(ngNorm(b)!==ngNorm(heard||userText||''))fix={better:b,why:String(f.why||'').trim()};
   }
   const ar=String(o.ar==null?'':o.ar).replace(/[*_`#]/g,'').trim().slice(0,400);
-  return{reply,ar,fix,heard};
+  const tone=ngToneClean(o.tone);
+  return{reply,ar,fix,heard,tone};
 }
 
 /* ---- alur percakapan ---- */
@@ -2225,8 +2228,8 @@ async function ngAsk(){
     const out=ngParse(j,ut);
     if(last&&last.r==='me'&&last.aud){last.t=out.heard||'(suara kurang jelas)';delete last.aud}
     if(last&&last.r==='me'&&out.fix)last.fix=out.fix;
-    NG.msgs.push({r:'ai',t:out.reply,ar:out.ar||''});NG.busy=false;NG.err='';
-    if(cur==='o'&&NG.view==='chat'){rOmsgs();ngRes('Giliran kamu. Ketuk Ucapkan atau ketik.');if(NGC.auto)speakPhr([{key:hk(out.reply),text:out.reply,gem:1}],null,true)}
+    NG.msgs.push({r:'ai',t:out.reply,ar:out.ar||'',tone:out.tone||''});NG.busy=false;NG.err='';
+    if(cur==='o'&&NG.view==='chat'){rOmsgs();ngRes('Giliran kamu. Ketuk Ucapkan atau ketik.');if(NGC.auto)speakPhr([{key:hk(out.reply),text:out.reply,gem:1,tone:out.tone}],null,true)}
     if(!out.ar)ngTr(NG.msgs.length-1,true);
   }catch(e){
     if(tk!==NG.tk||(e&&e.code==='abort'))return;
@@ -2326,7 +2329,7 @@ function ngMic(btn,lg){
 }
 function ngSpk(i,fix){
   const m=NG.msgs[i];if(!m)return;const t=fix?(m.fix&&m.fix.better):m.t;if(!t)return;
-  rcAbort();speakPhr([{key:hk(t),text:t,gem:1}]);
+  rcAbort();speakPhr([{key:hk(t),text:t,gem:1,tone:fix?'clear and encouraging':m.tone}]);
 }
 function ngUse(i){const m=NG.msgs[i];if(!m||!m.fix)return;const el=$('#ngIn');if(!el)return;el.value=m.fix.better;el.focus();toast('Kalimat dimasukkan ke kotak. Ucapkan atau kirim.')}
 function ngSv(i){
@@ -2340,7 +2343,7 @@ function ngSvAll(){
 }
 function ngStop(){rcAbort();stopAud();tok++;try{speechSynthesis.cancel()}catch(_){}}
 function ngView(v){ngHalt();ngStop();NG.view=v;rO();window.scrollTo(0,0)}
-function ngStart(){
+function ngStart(f){NG.fun=f?1:0;if(f)NG.scn='';
   if(!navigator.onLine){toast('Tidak ada internet. Mode Ngobrol butuh online.');return}
   if(!NGC.key){toast('Atur kunci Gemini dulu.');ngView('set');return}
   NG.topic=String(NG.topic||'').replace(/\s+/g,' ').trim().slice(0,80);
@@ -2445,19 +2448,26 @@ function pcm2wav(b64,rate){
   return new Blob([buf],{type:'audio/wav'});
 }
 function gemWarn(m){if(gemWarned)return;gemWarned=true;toast(m)}
-async function playGem(text,cb,my){
+const NGVO=[['Aoede','Perempuan','ceria'],['Kore','Perempuan','tegas'],['Puck','Laki-laki','ceria'],['Charon','Laki-laki','tenang']];
+function ngVoice(){return NGVO.some(v=>v[0]===NGC.vn)?NGC.vn:'Aoede'}
+function ngVoSet(n){if(!NGVO.some(v=>v[0]===n))return;NGC.vn=n;ngSaveC();gemOff=false;gemPause=0;const o=$('#oOut');if(o&&cur==='o')rO();ngVoTry()}
+function ngVoTry(){rcAbort();speakPhr([{key:'vo-'+ngVoice(),text:'Hey, nice to meet you! Do you like this voice?',gem:1,tone:'cheerful and lively'}])}
+function ngVoChips(){return `<h4 class="ngh">Suara AI (laki-laki atau perempuan)</h4><div class="chips">${NGVO.map(v=>`<button class="chip${ngVoice()===v[0]?' on':''}" onclick="ngVoSet('${v[0]}')">${v[1]} · ${v[0]} (${v[2]})</button>`).join('')}</div><div class="acts"><button class="btn" onclick="ngVoTry()">🔊 Coba suara ini</button></div><p class="note">Suara dan intonasi ini dipakai kalau “Suara natural Gemini” aktif. Gaya bicara (ceria, sarkas, penasaran, dan lain-lain) menyesuaikan isi balasan AI.</p>`}
+function ngToneClean(t){return String(t==null?'':t).replace(/[^A-Za-z ,'-]/g,'').replace(/\s+/g,' ').trim().slice(0,40)}
+async function playGem(text,cb,my,tone){
   if(!NGC.gv||!NGC.key||gemOff||Date.now()<gemPause||!navigator.onLine)return false;
   try{
-    let b=GEMC.get(text);
+    tone=ngToneClean(tone)||'warm and friendly';const vn=ngVoice(),ck=vn+'|'+tone+'|'+text;
+    let b=GEMC.get(ck);
     if(!b){
       if(cur==='o')ngRes('Menyiapkan suara natural…');
-      const j=await ngFetch('models/'+GEMM+':generateContent',{contents:[{parts:[{text:'Say this naturally and warmly, like a friendly person in a casual conversation: '+text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Aoede'}}}}});
+      const j=await ngFetch('models/'+GEMM+':generateContent',{contents:[{parts:[{text:'Say the following in a '+tone+' tone, like a real person talking in a casual spoken conversation. Use natural, lively intonation, emphasis, rhythm and small pauses, with real emotion, never flat or robotic: '+text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:vn}}}}});
       const ps=(((j.candidates||[])[0]||{}).content||{}).parts||[];
       const d=ps.map(x=>x&&x.inlineData).find(x=>x&&x.data);
       if(!d)throw new NgErr('','empty');
       const m=/rate=(\d+)/.exec(d.mimeType||'');
       b=pcm2wav(d.data,m?+m[1]:24000);
-      GEMC.set(text,b);if(GEMC.size>30)GEMC.delete(GEMC.keys().next().value);
+      GEMC.set(ck,b);if(GEMC.size>30)GEMC.delete(GEMC.keys().next().value);
       if(cur==='o'&&my===tok)ngRes('Giliran kamu. Ketuk Ucapkan atau ketik.');
     }
     if(my!==tok)return true;
@@ -2493,18 +2503,20 @@ function rOhome(o){
   o.innerHTML=`<div class="rbox"><h3>Ngobrol dengan AI</h3><p class="note">Percakapan bebas dalam bahasa Inggris. Balasan AI berupa teks dan suara. Kalau kalimatmu kurang tepat, muncul <b>“Mungkin maksud kamu: …”</b> supaya kamu bisa memperbaikinya. <b>Butuh internet.</b></p>`
   +(off?`<div class="ngwarn">Kamu sedang offline. Sambungkan internet dulu untuk ngobrol.</div>`:'')
   +(ok?'':`<div class="ngwarn">Kunci Gemini belum diatur (cukup sekali). <button class="btn pri" onclick="ngView('set')">Atur kunci</button></div>`)
+  +`<div class="rbox"><h4 class="ngh">😜 Ngobrol Bercanda</h4><p class="note">Mode santai, tidak formal. AI jadi teman yang kadang bercanda, kadang ngeselin, kadang meledek kita dengan kata-kata ringan supaya lucu. Topik tetap bebas (atau isi kolom topik di bawah). Tanpa kata kasar yang berat dan tanpa menghina keluarga, agama, atau fisik. Menu ini terpisah dari ngobrol biasa.</p><div class="acts"><button class="btn pri" onclick="ngStart(1)"${ok?'':' disabled'}>😜 Mulai ngobrol bercanda</button></div></div>`
   +`<h4 class="ngh">Siapa yang memulai?</h4><div class="rpm"><button class="${NG.who==='me'?'on':''}" onclick="ngWho('me')">Saya<small>Saya bicara dulu</small></button><button class="${NG.who==='ai'?'on':''}" onclick="ngWho('ai')">AI<small>AI menyapa dulu</small></button></div>`
   +`<div class="acts"><button class="btn pri" onclick="ngView('day')">🎯 Tantangan harian${NGSK.n?' · 🔥 '+NGSK.n+' hari':''}${NGD&&NGD.d===dkey()&&NGD.fin?' · ✓ selesai':''}</button></div><p class="note">Tantangan harian dari kalimat yang pernah kamu salah. Tidak perlu internet atau kunci.</p>`
   +`<h4 class="ngh">Skenario PPL (latihan peran)</h4><div class="chips wr">${SCN.map(c=>`<button class="chip${NG.scn===c.id?' on':''}" onclick="ngScn('${c.id}')">${c.e} ${esc(c.t)}</button>`).join('')}</div>`
   +(ngScnO()?`<p class="note"><b>${esc(ngScnO().t)}:</b> ${esc(ngScnO().d)} Topik di bawah tidak dipakai selama skenario aktif.</p>`:`<p class="note">Pilih satu skenario untuk berlatih seperti situasi nyata di sekolah. Ketuk lagi untuk membatalkan.</p>`)
   +`<h4 class="ngh">Topik (boleh kosong)</h4><input id="ngTp" class="ngin" maxlength="80" placeholder="Bebas, atau ketik: liburan, kerja, makanan…" value="${esc(NG.topic)}" oninput="NG.topic=this.value" autocomplete="off">`
+  +ngVoChips()
   +`<h4 class="ngh">Tingkat bahasa AI</h4><div class="chips">${Object.keys(NGLV).map(k=>`<button class="chip${NGC.level===k?' on':''}" onclick="ngLv('${k}')">${NGLV[k][0]} · ${NGLV[k][1]}</button>`).join('')}</div>`
   +`<div class="acts"><button class="btn pri" onclick="ngStart()"${ok?'':' disabled'}>Mulai ngobrol</button></div>`
   +`<div class="acts"><button class="btn" onclick="ngView('set')">Pengaturan</button><button class="btn" onclick="ngView('fix')">Koreksi saya${NGX.length?' ('+NGX.length+')':''}</button></div></div>`;
 }
 function rOchat(o){
   o.innerHTML=ngHdr('Ngobrol')+`<div class="ngtop"><label><input type="checkbox" ${NGC.auto?'checked':''} onchange="ngTog('auto',this.checked)"> Suara otomatis</label><label><input type="checkbox" ${NGC.send?'checked':''} onchange="ngTog('send',this.checked)"> Kirim otomatis setelah bicara</label><label><input type="checkbox" ${NGC.gv?'checked':''} onchange="ngTog('gv',this.checked)"> Suara natural Gemini (lebih hidup, pakai jatah kunci)</label></div>`
-  +`<div class="rpinfo">${ngScnO()?'Skenario: '+esc(ngScnO().t)+' · ':NG.topic?'Topik: '+esc(NG.topic)+' · ':'Topik bebas · '}${NGLV[NGC.level][0]} (${NGLV[NGC.level][1]})</div>${ngScnO()?`<details class="ngh"><summary>Kalimat yang bisa kamu pakai (ketuk untuk memasukkan)</summary>${ngScnO().h.map((x,i)=>`<button class="mc" onclick="ngHint(${i})">${esc(x[0])}<small>${esc(x[1])}</small></button>`).join('')}</details>`:''}<div id="ngMsgs"></div>`
+  +`<div class="rpinfo">${NG.fun?'😜 Mode bercanda · '+(NG.topic?'Topik: '+esc(NG.topic)+' · ':'Topik bebas · '):''}${NG.fun?'':ngScnO()?'Skenario: '+esc(ngScnO().t)+' · ':NG.topic?'Topik: '+esc(NG.topic)+' · ':'Topik bebas · '}${NGLV[NGC.level][0]} (${NGLV[NGC.level][1]})</div>${ngScnO()?`<details class="ngh"><summary>Kalimat yang bisa kamu pakai (ketuk untuk memasukkan)</summary>${ngScnO().h.map((x,i)=>`<button class="mc" onclick="ngHint(${i})">${esc(x[0])}<small>${esc(x[1])}</small></button>`).join('')}</details>`:''}<div id="ngMsgs"></div>`
   +`<div class="ngbar"><textarea id="ngIn" class="ngin" rows="2" maxlength="500" placeholder="Ketik dalam bahasa Inggris, atau Indonesia untuk bertanya…" autocomplete="off" autocapitalize="sentences"></textarea>`
   +`<div class="acts">${(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)?`<button class="btn pri" id="ngRecB" onclick="ngRec()">${NGREC_L}</button>`:SR?'<button class="btn pri rcb" data-l="🎤 Ucapkan" onclick="ngMic(this)">🎤 Ucapkan</button><button class="btn rcb" data-l="🇮🇩 Tanya (Indonesia)" onclick="ngMic(this,\'id\')">🇮🇩 Tanya (Indonesia)</button>':''}<button class="btn" id="ngSend" onclick="ngSend()">Kirim</button></div>`
   +`<div id="ngRes" class="res">${SR?'Ketuk Ucapkan lalu bicara dalam bahasa Inggris. Mau tanya “bahasa Inggrisnya apa?”, ketuk Tanya (Indonesia), atau ketik saja dalam bahasa Indonesia.':'Ketik di kotak lalu ketuk Kirim.'}</div>`
@@ -2560,6 +2572,7 @@ function rOset(o){
   <input id="ngKey" class="ngin" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" onpaste="setTimeout(ngAuto,60)" placeholder="${NGC.key?ngKeyMask():'Atau tempel kunci di sini'}">
   <div class="acts"><button class="btn pri" onclick="ngSaveKey()">Simpan kunci</button><button class="btn" onclick="ngTest()">Tes kunci &amp; cari model</button></div>
   <div id="ngTst" class="res">${esc(NG.tst||'Setelah menyimpan kunci, ketuk “Tes kunci & cari model”.')}</div>
+  ${ngVoChips()}
   <h4 class="ngh">Model</h4><input id="ngMd" class="ngin" maxlength="60" placeholder="Otomatis (dipilih saat tes)" value="${esc(NGC.model)}" onchange="ngSetModel(this.value)" autocomplete="off" autocapitalize="off" spellcheck="false">
   ${L?`<div class="chips">${L.map((n,i)=>`<button class="chip${NGC.model===n?' on':''}" onclick="ngPick(${i})">${esc(n)}</button>`).join('')}</div>`:''}
   <p class="note">Tiap model punya jatah gratis sendiri. Kalau jatah habis, pilih model lain. Model berakhiran “flash-lite” biasanya jatahnya lebih banyak; model “flash” biasanya lebih teliti mengoreksi.</p>
