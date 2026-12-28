@@ -547,7 +547,7 @@ function rHub(){
 
 /* tab */
 function go(t){
-  rpHalt();rcAbort();ngHalt();NP=false;cur=t;stopAuto();stopAud();kStopAll();if(t!=='r'&&t!=='k')rRelease();if('bdur'.includes(t))M='v';else if(t==='k')M='k';else if('qen'.includes(t))M='l';else if(t==='w')M='w';else if(t==='m')M='m';else if(t==='p')M='p';else if(t==='z')M='z';else if(t==='h')M='h';else if(t==='o')M='o';else if(t==='f')M='f';try{localStorage.setItem('latihverbmode',M)}catch(e){}applyMode();if(t!=='r')$('#rOut').innerHTML='';if(t!=='k')$('#kOut').innerHTML='';if((t==='g'||t==='x')&&M==='l')M='v';
+  rpHalt();rcAbort();ngHalt();try{ngRecCancel()}catch(_){}NP=false;cur=t;stopAuto();stopAud();kStopAll();if(t!=='r'&&t!=='k')rRelease();if('bdur'.includes(t))M='v';else if(t==='k')M='k';else if('qen'.includes(t))M='l';else if(t==='w')M='w';else if(t==='m')M='m';else if(t==='p')M='p';else if(t==='z')M='z';else if(t==='h')M='h';else if(t==='o')M='o';else if(t==='f')M='f';try{localStorage.setItem('latihverbmode',M)}catch(e){}applyMode();if(t!=='r')$('#rOut').innerHTML='';if(t!=='k')$('#kOut').innerHTML='';if((t==='g'||t==='x')&&M==='l')M='v';
   document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='s-'+t));
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
   if(t==='b')rB();if(t==='d')rD();if(t==='u')rU();if(t==='r')rR();if(t==='k')rK();if('qen'.includes(t))rZ(t);if(t==='w')rW();if(t==='m')rM();if(t==='p'){RP.sc=null;RP.cj=null;RP.role=null;rP()}if(t==='z')rPk();if(t==='h')rHf();if(t==='o')rO();if(t==='f')rF();pkSync(t);if(t==='s')rS();if(t==='c')rC();if(t==='hub')rHub();
@@ -2176,17 +2176,18 @@ function ngSys(){
   +'Talk like a real person in a spoken chat: 1 to 3 short sentences, usually ending with a question that keeps the conversation going. Plain text only: no markdown, no emojis, no lists. '
   +'The learner\'s messages come from speech recognition or typing, so ignore capitalization, punctuation and tiny transcription glitches. '
   +'Always answer the meaning of what they said, naturally. '
+  +'The learner may also speak: then the message is an audio clip. They may speak English, Indonesian, or a mix of both in one sentence. Listen carefully, use the conversation context to choose between similar-sounding words (for example "my favorite" and not "my father"), and write exactly what they said in "heard" (keep each word in the language it was spoken, do not translate or correct it). If the clip has no clear speech, set heard to an empty string and ask them kindly to say it again. '
   +'A learner message may end with a bracket [speech-recognition alternatives: ...] listing other things the microphone may have heard (the first one is the main transcript). If the main transcript does not make sense in the conversation but an alternative does (for example "my father" vs "my favorite"), treat that alternative as what the learner meant, answer it, and set fix.better to it with fix.why in Indonesian saying it sounded like the other word, so pronounce it more clearly. Never mention the bracket itself in reply. '
   +'Check ONLY the learner\'s latest message. If it has a real mistake (grammar, a wrong word, or unnatural phrasing), put the corrected natural sentence in fix.better and a one-sentence explanation in Indonesian in fix.why. '
   +'If the learner wrote or spoke in Indonesian, or mixed Indonesian and English, or asks how to say something in English (for example "bahasa Inggrisnya ... apa", "gimana bilang ...", "how do I say ..."), do this: understand the meaning, teach the natural English phrase in reply (start with it, like: You can say "..."), put that English phrase in fix.better and set fix.why to "Ini versi bahasa Inggrisnya.", then add a short question so they can practice using it. Indonesian words inside a question are not mistakes. '
   +'If there is no real mistake, fix must be null. Never put corrections inside reply. '
   +'Also give the natural Indonesian translation of your reply in "ar" (short, casual, accurate). '
-  +'Output ONLY a JSON object: {"reply": string, "ar": string, "fix": null or {"better": string, "why": string}}.';
+  +'Output ONLY a JSON object: {"heard": string (only for audio, otherwise ""), "reply": string, "ar": string, "fix": null or {"better": string, "why": string}}.';
 }
 function ngContents(){
   const c=[],st={role:'user',parts:[{text:'(Please start the conversation now.)'}]};
   if(!NG.msgs.length||NG.msgs[0].r==='ai')c.push(st);
-  NG.msgs.forEach(m=>c.push(m.r==='ai'?{role:'model',parts:[{text:JSON.stringify({reply:m.t,ar:m.ar||'',fix:null})}]}:{role:'user',parts:[{text:m.t+(m.alt&&m.alt.length>1?'\n[speech-recognition alternatives: '+m.alt.map(x=>'"'+x+'"').join(' | ')+']':'')}]}));
+  NG.msgs.forEach(m=>c.push(m.r==='ai'?{role:'model',parts:[{text:JSON.stringify({reply:m.t,ar:m.ar||'',fix:null})}]}:m.aud?{role:'user',parts:[{inlineData:{mimeType:m.aud.m,data:m.aud.d}},{text:'(This audio is my spoken message. I may mix English and Indonesian. Put exactly what I said in "heard", then reply to its meaning.)'}]}:{role:'user',parts:[{text:m.t+(m.alt&&m.alt.length>1?'\n[speech-recognition alternatives: '+m.alt.map(x=>'"'+x+'"').join(' | ')+']':'')}]}));
   return c;
 }
 function ngParse(j,userText){
@@ -2199,13 +2200,14 @@ function ngParse(j,userText){
   if(!o||typeof o!=='object'||Array.isArray(o))return{reply:t.replace(/[*_`#]/g,''),ar:'',fix:null};
   const reply=String(o.reply==null?'':o.reply).replace(/[*_`#]/g,'').trim();
   if(!reply)throw new NgErr('Jawaban kosong. Ketuk Coba lagi.','empty');
+  const heard=String(o.heard==null?'':o.heard).replace(/\s+/g,' ').trim().slice(0,500);
   let fix=null;const f=o.fix;
   if(f&&typeof f==='object'&&f.better&&String(f.better).trim()){
     const b=String(f.better).trim();
-    if(ngNorm(b)!==ngNorm(userText||''))fix={better:b,why:String(f.why||'').trim()};
+    if(ngNorm(b)!==ngNorm(heard||userText||''))fix={better:b,why:String(f.why||'').trim()};
   }
   const ar=String(o.ar==null?'':o.ar).replace(/[*_`#]/g,'').trim().slice(0,400);
-  return{reply,ar,fix};
+  return{reply,ar,fix,heard};
 }
 
 /* ---- alur percakapan ---- */
@@ -2221,6 +2223,7 @@ async function ngAsk(){
     const j=await ngFetch('models/'+encodeURIComponent(NGC.model)+':generateContent',{systemInstruction:{parts:[{text:ngSys()}]},contents:ngContents(),generationConfig:{temperature:0.8,responseMimeType:'application/json'}});
     if(tk!==NG.tk)return;
     const out=ngParse(j,ut);
+    if(last&&last.r==='me'&&last.aud){last.t=out.heard||'(suara kurang jelas)';delete last.aud}
     if(last&&last.r==='me'&&out.fix)last.fix=out.fix;
     NG.msgs.push({r:'ai',t:out.reply,ar:out.ar||''});NG.busy=false;NG.err='';
     if(cur==='o'&&NG.view==='chat'){rOmsgs();ngRes('Giliran kamu. Ketuk Ucapkan atau ketik.');if(NGC.auto)speakPhr([{key:hk(out.reply),text:out.reply,gem:1}],null,true)}
@@ -2255,6 +2258,49 @@ function ngSend(){
   const mm={r:'me',t:t.slice(0,500)};if(NG.alt&&NG.alt.t===mm.t&&NG.alt.a.length>1)mm.alt=NG.alt.a.slice();NG.alt=null;NG.msgs.push(mm);el.value='';ngAsk();
 }
 function ngRetry(){if(NG.busy)return;ngAsk()}
+let NGR=null;
+const NGREC_L='🎤 Ucapkan (boleh campur Indonesia)';
+function ngRecUI(){const b=$('#ngRecB');if(!b)return;b.textContent=NGR?'■ Berhenti dan kirim':NGREC_L;b.classList.toggle('rec',!!NGR)}
+async function ngRec(){
+  if(NGR){ngRecStop();return}
+  if(NG.busy){toast('Tunggu balasan AI dulu.');return}
+  if(!NG.msgs.length&&NG.who==='ai'){toast('Tunggu AI menyapa dulu, atau ketuk Coba lagi.');return}
+  if(NG.msgs.length&&NG.msgs[NG.msgs.length-1].r==='me'){toast('Ketuk Coba lagi untuk pesan sebelumnya.');return}
+  rcAbort();stopAud();try{speechSynthesis.cancel()}catch(_){}
+  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){ngRes('Izin mikrofon ditolak. Izinkan mikrofon untuk situs ini di pengaturan Chrome, lalu coba lagi.');return}
+  let r;try{r=new MediaRecorder(st)}catch(e){st.getTracks().forEach(x=>x.stop());ngRes('Perekam suara tidak bisa dipakai di sini. Ketik saja.');return}
+  const o={r,st,ch:[],t0:Date.now(),cancel:false,tm:setTimeout(ngRecStop,30000)};NGR=o;
+  r.ondataavailable=e=>{if(e.data&&e.data.size)o.ch.push(e.data)};
+  r.onstop=()=>{clearTimeout(o.tm);try{o.st.getTracks().forEach(x=>x.stop())}catch(_){}if(NGR===o)NGR=null;ngRecUI();ngRecDone(o)};
+  try{r.start()}catch(e){NGR=null;st.getTracks().forEach(x=>x.stop());ngRecUI();ngRes('Perekam gagal mulai. Coba lagi.');return}
+  ngRecUI();ngRes('Merekam… bicara bebas, Inggris, Indonesia, atau campur. Ketuk Berhenti dan kirim jika selesai.');
+}
+function ngRecStop(){const o=NGR;if(!o)return;try{if(o.r.state==='recording')o.r.stop();else{clearTimeout(o.tm);NGR=null;ngRecUI()}}catch(_){NGR=null;ngRecUI()}}
+function ngRecCancel(){const o=NGR;if(!o)return;o.cancel=true;ngRecStop()}
+async function ngWav(blob){
+  const buf=await blob.arrayBuffer();
+  const AC=window.AudioContext||window.webkitAudioContext,OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  const ac=new AC();let dec;try{dec=await new Promise((ok,no)=>{const p=ac.decodeAudioData(buf,ok,no);if(p&&p.catch)p.catch(no)})}finally{try{ac.close()}catch(_){}}
+  const n=Math.max(1,Math.ceil(dec.duration*16000)),oc=new OAC(1,n,16000),src=oc.createBufferSource();src.buffer=dec;src.connect(oc.destination);src.start();
+  const out=await oc.startRendering(),f=out.getChannelData(0),pcm=new Uint8Array(f.length*2),dv=new DataView(pcm.buffer);
+  for(let i=0;i<f.length;i++){const v=Math.max(-1,Math.min(1,f[i]));dv.setInt16(i*2,v<0?v*32768:v*32767,true)}
+  const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s)};
+  const wav=pcm2wav(b64(pcm),16000),wb=new Uint8Array(await wav.arrayBuffer());
+  return{m:'audio/wav',d:b64(wb)};
+}
+async function ngRecDone(o){
+  if(o.cancel||cur!=='o'||NG.view!=='chat')return;
+  if(Date.now()-o.t0<700||!o.ch.length){ngRes('Terlalu singkat. Ketuk Ucapkan lagi, lalu bicara.');return}
+  ngRes('Memproses suara…');
+  const blob=new Blob(o.ch,{type:o.r.mimeType||o.ch[0].type||'audio/webm'});
+  let a;
+  try{a=await ngWav(blob)}catch(e){
+    try{const fr=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(String(f.result));f.onerror=no;f.readAsDataURL(blob)});a={m:(blob.type||'audio/webm').split(';')[0],d:fr.split(',')[1]}}catch(_){ngRes('Rekaman gagal diproses. Coba lagi atau ketik.');return}
+  }
+  if(cur!=='o'||NG.view!=='chat'||NG.busy)return;
+  if(NG.msgs.length&&NG.msgs[NG.msgs.length-1].r==='me')return;
+  NG.msgs.push({r:'me',t:'🎤 …',aud:a});ngAsk();
+}
 function ngMic(btn,lg){
   if(rcGate(btn))return;
   if(NG.busy){toast('Tunggu balasan AI dulu.');return}
@@ -2460,7 +2506,7 @@ function rOchat(o){
   o.innerHTML=ngHdr('Ngobrol')+`<div class="ngtop"><label><input type="checkbox" ${NGC.auto?'checked':''} onchange="ngTog('auto',this.checked)"> Suara otomatis</label><label><input type="checkbox" ${NGC.send?'checked':''} onchange="ngTog('send',this.checked)"> Kirim otomatis setelah bicara</label><label><input type="checkbox" ${NGC.gv?'checked':''} onchange="ngTog('gv',this.checked)"> Suara natural Gemini (lebih hidup, pakai jatah kunci)</label></div>`
   +`<div class="rpinfo">${ngScnO()?'Skenario: '+esc(ngScnO().t)+' · ':NG.topic?'Topik: '+esc(NG.topic)+' · ':'Topik bebas · '}${NGLV[NGC.level][0]} (${NGLV[NGC.level][1]})</div>${ngScnO()?`<details class="ngh"><summary>Kalimat yang bisa kamu pakai (ketuk untuk memasukkan)</summary>${ngScnO().h.map((x,i)=>`<button class="mc" onclick="ngHint(${i})">${esc(x[0])}<small>${esc(x[1])}</small></button>`).join('')}</details>`:''}<div id="ngMsgs"></div>`
   +`<div class="ngbar"><textarea id="ngIn" class="ngin" rows="2" maxlength="500" placeholder="Ketik dalam bahasa Inggris, atau Indonesia untuk bertanya…" autocomplete="off" autocapitalize="sentences"></textarea>`
-  +`<div class="acts">${SR?'<button class="btn pri rcb" data-l="🎤 Ucapkan" onclick="ngMic(this)">🎤 Ucapkan</button><button class="btn rcb" data-l="🇮🇩 Tanya (Indonesia)" onclick="ngMic(this,\'id\')">🇮🇩 Tanya (Indonesia)</button>':''}<button class="btn" id="ngSend" onclick="ngSend()">Kirim</button></div>`
+  +`<div class="acts">${(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)?`<button class="btn pri" id="ngRecB" onclick="ngRec()">${NGREC_L}</button>`:SR?'<button class="btn pri rcb" data-l="🎤 Ucapkan" onclick="ngMic(this)">🎤 Ucapkan</button><button class="btn rcb" data-l="🇮🇩 Tanya (Indonesia)" onclick="ngMic(this,\'id\')">🇮🇩 Tanya (Indonesia)</button>':''}<button class="btn" id="ngSend" onclick="ngSend()">Kirim</button></div>`
   +`<div id="ngRes" class="res">${SR?'Ketuk Ucapkan lalu bicara dalam bahasa Inggris. Mau tanya “bahasa Inggrisnya apa?”, ketuk Tanya (Indonesia), atau ketik saja dalam bahasa Indonesia.':'Ketik di kotak lalu ketuk Kirim.'}</div>`
   +`<div class="acts"><button class="btn" onclick="ngEnd()">Selesai · lihat ringkasan</button></div></div>`;
   rOmsgs();
