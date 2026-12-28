@@ -105,6 +105,11 @@ nav button{font-size:.76rem;padding:14px 2px 12px}
 .sbar{display:flex;gap:8px;margin-bottom:8px}.sbar .btn{flex:none;padding:10px 12px}
 #sq{flex:1;min-width:0;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
 .sadd{grid-column:1;margin-top:4px}
+.gib{margin-left:6px}.ginfo{grid-column:1/-1;margin-top:8px;padding:9px 11px;background:#eef6ff;border:1.5px solid #9cc3ea;border-radius:12px;font-size:.92rem;cursor:default;overflow-wrap:anywhere}
+.ginfo .gi-h{margin:0 0 4px;color:#1d4f86}.ginfo .gq{font-style:italic;color:var(--mut);margin:8px 0 2px;border-top:1px dashed #9cc3ea;padding-top:6px}.ginfo .gq:first-child{border-top:0;margin-top:0;padding-top:0}
+.ginfo .gp{margin:6px 0}.ginfo .gp b{display:block}.ginfo .gp code{display:block;background:#fff;border:1px solid #cfe0f1;border-radius:8px;padding:3px 7px;margin:3px 0;font-size:.85rem;overflow-wrap:anywhere;white-space:normal}
+.ginfo .gp p{margin:2px 0 0}.ginfo .gnote{font-size:.78rem;color:var(--mut);margin:6px 0 0}.ginfo .acts{margin:6px 0 0}.ginfo .gai p{margin:4px 0;background:#fff;border-radius:8px;padding:5px 8px}
+
 .ctb{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .nt{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 8px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
 .nt.dn{opacity:.6}
@@ -1416,7 +1421,7 @@ function mHlEn(di,bi,en){
   return o+esc(en.slice(i));
 }
 const mRow=(di,bi,ri,en,pr,ar,tag)=>{const ref='m:'+di+'.'+bi+'.'+ri;
-  return `<div class="row" style="cursor:default"><div class="rw">${tag?'<span class="mtag">'+esc(tag)+'</span>':''}<b>${mHlEn(di,bi,en)}</b></div>${pr?`<div class="r2" style="color:var(--say)">${esc(pr)}</div>`:''}<div class="ar2">${esc(ar)}</div><div class="sadd">${nBtn(ref,'mini')}</div><button class="sp" onclick="nSay('${ref}')" aria-label="Dengar">${SPK}</button></div>`};
+  return `<div class="row" style="cursor:default"><div class="rw">${tag?'<span class="mtag">'+esc(tag)+'</span>':''}<b>${mHlEn(di,bi,en)}</b></div>${pr?`<div class="r2" style="color:var(--say)">${esc(pr)}</div>`:''}<div class="ar2">${esc(ar)}</div><div class="sadd">${nBtn(ref,'mini')}${giBtn(en)}</div><button class="sp" onclick="nSay('${ref}')" aria-label="Dengar">${SPK}</button></div>`};
 function mBlk(di,b,bi){
   const k=b[0];
   if(k==='p'){const t=b[1];
@@ -1951,6 +1956,220 @@ function nAct(){
 const nName=l=>l.name||(l.day===dkey()?'Hari ini · '+dLabel(l.day):l.day?dLabel(l.day):'Tanpa nama');
 const nHas=ref=>nAct().items.some(i=>i.ref===ref);
 const nBtn=(ref,cls)=>{const on=nHas(ref);return `<button class="${cls}${on?' ok':''}" data-nr="${ref}" onclick="event.stopPropagation();nAdd('${ref}')">${on?'✓ Di catatan':'＋ Catatan'}</button>`};
+/* UPDATE 41: INFO GRAMMAR */
+const GI={ok:0,v1:new Set(),v2:new Set(),v3:new Set(),open:null,ai:new Map()};
+function giInit(){
+  if(GI.ok)return;GI.ok=1;
+  const add=(set,x)=>String(x||'').toLowerCase().split('/').forEach(w=>{w=w.trim();if(/^[a-z]+$/.test(w))set.add(w)});
+  (typeof V!=='undefined'?V:[]).forEach(r=>{add(GI.v1,r.v1);if(r.v2!==r.v1)add(GI.v2,r.v2);if(r.v3!==r.v1)add(GI.v3,r.v3)});
+  ['be','do','have','go','get','make','take','come','see','know','think','want','need','like','love','help','look','use','try','call','ask','work','play','eat','drink','sleep','sit','stand','read','write','speak','listen','wait','open','close','turn','stop','start','give','tell','say','bring','buy','pay','meet','walk','run','stay','move','keep','let','put','show','feel','leave','find','learn','teach','pass','check','follow','pick','hold','wash','clean','cook','sing','draw','ride','drive','fill','repeat','answer','remember','forget','finish','choose','sell','send','cut','bring','wear','visit','join','clap','point','pray'].forEach(w=>GI.v1.add(w));
+  ['was','were','been','had','did','done','gone','went','got','gotten','made','took','taken','came','saw','seen','knew','known','thought','said','told','gave','given','found','left','felt','kept','put','set','ate','eaten','drank','drunk','wrote','written','spoke','spoken','broke','broken','chose','chosen','bought','brought','met','paid','sold','sent','taught','heard','read','sat','stood','ran','began','begun','sang','sung','swam','wore','worn','drove','driven','rode','ridden','fell','fallen','lost','won','built','understood'].forEach(w=>{if(!['put','set','read','cut','let'].includes(w))GI.v3.add(w)});
+  ['was','were','had','did','went','got','made','took','came','saw','knew','thought','said','told','gave','found','left','felt','kept','ate','drank','wrote','spoke','broke','chose','bought','brought','met','paid','sold','sent','taught','heard','sat','stood','ran','began','sang','swam','wore','drove','rode','fell','lost','won','built','understood'].forEach(w=>GI.v2.add(w));
+}
+const GI_AUX='do does did is are am was were have has had can could will would shall should may might must'.split(' ');
+const GI_WH='what where when why who whom whose which how'.split(' ');
+const GI_PRON={i:'saya',you:'kamu/Anda',he:'dia (laki-laki)',she:'dia (perempuan)',it:'benda/hal itu',we:'kami/kita',they:'mereka'};
+function giPrep(s){
+  s=String(s||'').replace(/^\s*[A-Z][a-z]{0,8}\s?:\s+/,'').replace(/[“”]/g,'"').replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim();
+  s=s.replace(/^(alright|all right|okay|ok|well|so|now|oh|hey|yes|no|exactly|sure|then|right|listen|look|anyway|actually|honestly|first|next|finally)\s*,\s*/i,'');
+  return s;
+}
+function giTok(s){
+  let x=s.toLowerCase().replace(/[.,!?;:"()]/g,' ').replace(/\s+/g,' ').trim();
+  x=x.replace(/\bwon't\b/g,'will not').replace(/\bcan't\b/g,'can not').replace(/\bcannot\b/g,'can not').replace(/\blet's\b/g,'let us').replace(/n't\b/g,' not')
+    .replace(/'m\b/g,' am').replace(/'re\b/g,' are').replace(/'ve\b/g,' have').replace(/'ll\b/g,' will').replace(/'d like\b/g,' would like').replace(/'d\b/g,' would');
+  const t=x.split(' ').filter(Boolean),o=[];
+  for(let i=0;i<t.length;i++){
+    if(/'s$/.test(t[i])){
+      const b=t[i].slice(0,-2),nx=t[i+1]||'';
+      if(/^(he|she|it|that|what|there|here|who|where|how|this|everyone|everything|nobody|someone)$/.test(b)){o.push(b);o.push((GI.v3.has(nx)||/^been$/.test(nx))&&!/ing$/.test(nx)?'has':'is');continue}
+      o.push(b+"'s");continue}
+    o.push(t[i]);
+  }
+  return o;
+}
+const giIsV3=w=>GI.v3.has(w)||/^[a-z]{3,}ed$/.test(w);
+const giIsIng=w=>/^[a-z]{3,}ing$/.test(w)&&!/^(thing|something|anything|nothing|everything|morning|evening|king|ring|spring|sing|bring|string|wing|swing|during|ceiling|building|feeling|meeting|wedding|painting)$/.test(w);
+function giOne(raw){
+  giInit();
+  const s=giPrep(raw),q=/\?\s*"?$/.test(s),ex=/!\s*"?$/.test(s),t=giTok(s),n=' '+t.join(' ')+' ';
+  const has=re=>re.test(n),pts=[];let head='',kind='';
+  const P=(h,f,e)=>pts.push({h,f,e});
+  if(!t.length)return null;
+  const w0=t[0]=='please'?t[1]||'':t[0];
+  const isAuxStart=GI_AUX.includes(t[0]);
+  // ---- jenis kalimat
+  if(/, (is|are|am|was|were|do|does|did|have|has|had|can|could|will|would|should|must|might|may) (not )?(it|you|he|she|we|they|i|there)\s*\??$/i.test(s.replace(/n't/g,' not'))||/, (isn't|aren't|don't|doesn't|didn't|won't|can't|wasn't|haven't|hasn't|right|okay|ok) ?(it|you|he|she|we|they|i)?\?$/i.test(s)){
+    kind='tag';P('Kalimat tanya penegas (question tag)','kalimat + , + kata bantu kebalikan + pronomina?','Di ujung kalimat ada pertanyaan pendek untuk meminta persetujuan. Kalau kalimat utamanya positif, tag-nya negatif; kalau negatif, tag-nya positif. Tag memakai kata bantu yang sama dengan kalimat utama.');
+  }else if(q&&GI_WH.includes(t[0])){
+    kind='wh';const nx=t[1]||'';
+    if(t[0]==='how'&&/^(much|many)$/.test(nx))P('Tanya jumlah: How '+nx,'How '+nx+' + '+(nx==='many'?'benda yang bisa dihitung (jamak)':'benda yang tak bisa dihitung / harga')+' + kata bantu + subjek?','How much dipakai untuk harga atau jumlah yang tidak bisa dihitung satu-satu; How many untuk benda yang bisa dihitung.');
+    else if(GI_AUX.includes(nx))P('Kalimat tanya Wh-question','Wh-word + kata bantu + subjek + kata kerja?','Kata tanya (what, where, when, why, who, how) ditaruh paling depan, lalu kata bantu ('+nx+') mendahului subjek. Urutannya dibalik dibanding kalimat biasa, itu ciri kalimat tanya bahasa Inggris.');
+    else if(/^(what|which|whose|how)$/.test(t[0])&&t.slice(1,5).some(w=>GI_AUX.includes(w)))P('Kalimat tanya Wh-question','Wh-word + (kata benda) + kata bantu + subjek ... ?','Kata tanya diletakkan di depan, lalu kata bantu mendahului subjek. Frasa seperti "'+t.slice(0,2).join(' ')+'" tetap satu paket di awal.');
+    else if(/^(who|what|which)$/.test(t[0]))P('Kalimat tanya dengan '+t[0]+' sebagai subjek','Who/What + kata kerja?','Di sini kata tanya sendiri yang menjadi pelaku, jadi tidak ada kata bantu dan urutan kalimat tidak dibalik.');
+    else P('Kalimat tanya Wh-question','Wh-word + ... ?','Kalimat diawali kata tanya ('+t[0]+') untuk menanyakan informasi tertentu, bukan sekadar ya atau tidak.');
+  }else if(q&&isAuxStart){
+    kind='yn';const a=t[0];
+    const mod=/^(can|could|will|would|may|might|shall|should|must)$/.test(a);
+    if(/^(can|could|would|will|may) (you|i|we)\b/.test(t.slice(0,2).join(' '))&&!/ not /.test(n.slice(0,12)))
+      P('Permintaan atau tawaran sopan','Can/Could/Would/May + you/I + kata kerja dasar?',(a==='could'||a==='would'||a==='may'?'"'+a+'" lebih sopan daripada "can/will". ':'')+'Pola ini dipakai untuk meminta tolong ('+a+' you ...?) atau meminta izin ('+a+' I ...?). Kata kerja setelah pelaku selalu bentuk dasar.');
+    else P('Kalimat tanya ya/tidak (Yes/No question)',(mod?'Kata bantu modal':'Do/Does/Did/Be/Have')+' + subjek + kata kerja?','Kalimat tanya yang jawabannya ya atau tidak. Kata bantu ('+a+') dipindah ke depan subjek, tanpa kata tanya.');
+  }else if(/^let us\b/.test(n.trim())){
+    kind='ajak';P("Ajakan dengan Let's",'Let us (Let\'s) + kata kerja dasar','Dipakai untuk mengajak orang lain melakukan sesuatu bersama. Setelah Let\'s selalu kata kerja bentuk dasar, tanpa to.');
+  }else if(/^(do not|never|stop) /.test(n.trim())||(/^please /.test(n.trim())&&false)){
+    kind='imp';P('Perintah atau larangan (Imperative)','Don\'t + kata kerja dasar','Larangan dibuat dengan Don\'t di depan kata kerja dasar. Subjek "you" tidak disebut karena sudah jelas lawan bicaranya.');
+  }else if(GI.v1.has(w0)&&!q&&!/^(is|are|was|were|am|the|a|an|my|your|his|her|our|their|this|that|these|those)$/.test(w0)&&!/^(i|you|he|she|it|we|they|there)$/.test(w0)&&!GI_AUX.includes(w0)&&!/^(is|are|am|was|were) /.test(t[1]||'')&&!(GI.v1.has(w0)&&/^(is|are|was|were|has|have|does|do|did|will|can)$/.test(t[1]||''))){
+    kind='imp';P('Kalimat perintah (Imperative)',(t[0]=='please'?'Please + ':'')+'kata kerja dasar + (objek/keterangan)','Perintah atau ajakan langsung langsung dimulai dengan kata kerja bentuk dasar. Subjek "you" tidak ditulis. Menambah please membuat lebih sopan.');
+  }else if(ex&&/^(what|how) /.test(n.trim())){
+    kind='ex';P('Kalimat seru (Exclamation)','What + (a/an) + adjektiva + benda! / How + adjektiva!','Untuk mengungkapkan kekaguman atau kejutan. What dipakai sebelum kata benda, How sebelum kata sifat.');
+  }else{kind='st';}
+  // ---- bentuk waktu (tense) dan struktur
+  const skipTense=kind==='imp'||kind==='ajak';
+  let tenseDone=false;
+  const m1=n.match(/ (is|are|am|was|were|been|be|being) (not |never |also |always |already |just )?([a-z]+) /);
+  const passive=m1&&giIsV3(m1[3])&&!/^(ed|used|tired|married|born|interested|excited|bored|worried|scared|surprised|finished|ready|done)$/.test(m1[3])&&!/ (am|is|are) (tired|bored|worried|excited|interested|married|born|scared|surprised|finished|done)/.test(n);
+  if(!skipTense){
+    if(/ would have (not |never )?([a-z]+) /.test(n)&&giIsV3((n.match(/ would have (?:not |never )?([a-z]+) /)||[])[1]||'')){P('Pengandaian masa lalu (Third Conditional)','If + had + V3, would have + V3','Menyatakan hal yang tidak terjadi di masa lalu dan akibat yang sebenarnya akan terjadi. Hasilnya memakai would have + V3, syaratnya memakai had + V3.');tenseDone=true}
+    else if(/ (have|has) been [a-z]+ing /.test(n)){P('Present Perfect Continuous','have/has + been + kata kerja-ing','Tindakan yang dimulai di masa lalu dan masih berlangsung sampai sekarang. Biasanya ditemani for atau since.');tenseDone=true}
+    else if(/ (have|has) (not |never |already |just )?been ([a-z]+) /.test(n)&&giIsV3((n.match(/ (?:have|has) (?:not |never |already |just )?been ([a-z]+) /)||[])[1]||'')){P('Passive Perfect','have/has + been + kata kerja bentuk-3 (V3)','Gabungan perfect dan pasif: kejadian sudah selesai dan hasilnya terasa sekarang, dengan fokus pada hal yang dikenai tindakan.');tenseDone=true}
+    else if(/ had (not |never |already |just )?([a-z]+) /.test(n)&&giIsV3((n.match(/ had (?:not |never |already |just )?([a-z]+) /)||[])[1]||'')&&!/ had (a|an|the|some|my|your|his|her|our|their|no|any|to) /.test(n)){P('Past Perfect','had + kata kerja bentuk-3 (V3)','Menyatakan kejadian yang sudah selesai lebih dulu sebelum kejadian lain di masa lalu.');tenseDone=true}
+    else if(/ (have|has) (not |never |already |just |ever |also |really )?([a-z]+) /.test(n)&&(()=>{const mm=n.match(/ (have|has) (?:not |never |already |just |ever |also |really )?([a-z]+) /);return mm&&giIsV3(mm[2])&&!/^(have|has) (a|an|the|some|any|my|your|no)$/.test(mm[1]+' '+mm[2])})()&&!/ have to /.test(n)){
+      const sig=(n.match(/ (already|just|yet|ever|never|since|for|recently|so far) /)||[])[1];
+      P('Present Perfect','have/has + kata kerja bentuk-3 (V3)','Dipakai untuk pengalaman atau kejadian lampau yang hasilnya masih terasa sekarang. Subjek he/she/it memakai has, selain itu have. Waktu kejadiannya tidak disebut pasti.'+(sig?' Kata penanda di sini: "'+sig+'".':''));tenseDone=true}
+    else if(kind!=='st'&&/ (have|has) (i|you|we|they|he|she|it|[a-z]+) ([a-z]+) /.test(n)&&giIsV3((n.match(/^ (?:[a-z]+ )?(?:have|has) (?:i|you|we|they|he|she|it|[a-z]+) ([a-z]+) /)||[])[1]||'')&&/^ (have|has) |^ [a-z]+ (have|has) /.test(n)){P('Present Perfect dalam kalimat tanya','(Wh-word +) Have/Has + subjek + V3?','Pada kalimat tanya, have/has dipindah ke depan subjek, sedangkan kata kerja utama tetap bentuk-3 (V3).');tenseDone=true}
+    else if(passive){P('Kalimat pasif (Passive)','be (is/are/was/were) + kata kerja bentuk-3 (V3)','Dipakai saat yang ditonjolkan adalah hal yang dikenai tindakan, bukan pelakunya. Jadi bentuknya be + V3 ('+m1[3]+').');tenseDone=true}
+    else if(/ (will|shall) /.test(n)){P('Future (akan datang) dengan will','will + kata kerja dasar','Will dipakai untuk keputusan saat berbicara, janji, atau prediksi. Setelah will, kata kerja selalu bentuk dasar tanpa -s atau -ed.');tenseDone=true}
+    else if(/ (am|is|are) (not )?going to ([a-z]+) /.test(n)&&GI.v1.has((n.match(/ going to ([a-z]+) /)||[])[1])){P('Future dengan be going to','am/is/are + going to + kata kerja dasar','Dipakai untuk rencana yang sudah diputuskan atau hal yang hampir pasti terjadi.');tenseDone=true}
+    else if(/ (was|were) (not )?[a-z]+ing /.test(n)&&giIsIng((n.match(/ (?:was|were) (?:not )?([a-z]+ing) /)||[])[1]||'')){P('Past Continuous','was/were + kata kerja-ing','Menyatakan tindakan yang sedang berlangsung pada suatu saat di masa lalu. I/he/she/it memakai was; you/we/they memakai were.');tenseDone=true}
+    else if(/ (am|is|are) (not )?[a-z]+ing /.test(n)&&giIsIng((n.match(/ (?:am|is|are) (?:not )?([a-z]+ing) /)||[])[1]||'')){P('Present Continuous','am/is/are + kata kerja-ing','Menyatakan tindakan yang sedang terjadi sekarang (atau rencana dekat). Pasangan: I am, he/she/it is, you/we/they are.');tenseDone=true}
+  }
+  if(!skipTense&&!tenseDone){
+    const md=n.match(/ (can|could|should|must|might|may|would|ought to|had better|have to|has to|need to|needs to|used to) /);
+    if(md&&!(/ would like /.test(n)&&md[1]==='would')&&!(kind==='yn'&&/^(can|could|will|would|may) /.test(n.trim()))){
+      const E={can:'kemampuan atau izin',could:'kemampuan di masa lalu, atau permintaan yang lebih sopan',should:'saran atau anjuran',must:'keharusan yang kuat',might:'kemungkinan yang kecil',may:'kemungkinan atau izin yang formal',would:'pengandaian atau bentuk sopan','ought to':'saran yang kuat','had better':'saran dengan peringatan akibat','have to':'kewajiban dari luar (aturan, keadaan)','has to':'kewajiban dari luar (aturan, keadaan)','need to':'kebutuhan','needs to':'kebutuhan','used to':'kebiasaan di masa lalu yang sekarang sudah tidak'};
+      const m=md[1];
+      if(/^(have to|has to|need to|needs to|ought to|used to|had better)$/.test(m))P('Pola '+m,m+' + kata kerja dasar','Dipakai untuk menyatakan '+E[m]+'. Setelah '+m+', kata kerja bentuk dasar.');
+      else P('Modal verb: '+m,m+' + kata kerja dasar (tanpa to, tanpa -s)','Modal menyatakan '+E[m]+'. Modal tidak berubah untuk he/she/it dan kata kerja sesudahnya selalu bentuk dasar.');
+      tenseDone=true;
+    }
+  }
+  if(!skipTense&&!tenseDone){
+    const dn=n.match(/ (do|does|did) not ([a-z]+) /);
+    if(dn){P(dn[1]==='did'?'Kalimat negatif Past Simple':'Kalimat negatif Present Simple',dn[1]+' not (n\'t) + kata kerja dasar','Untuk membuat kalimat negatif, pakai '+dn[1]+' not lalu kata kerja bentuk dasar. Perubahan -s atau -ed pindah ke kata bantu '+dn[1]+', jadi kata kerjanya kembali ke dasar ('+dn[2]+').');tenseDone=true}
+    else if(kind==='yn'&&/^(did) /.test(n.trim())){P('Past Simple dalam kalimat tanya','Did + subjek + kata kerja dasar?','Did sudah membawa penanda lampau, jadi kata kerja utama kembali ke bentuk dasar.');tenseDone=true}
+    else if(kind==='yn'&&/^(do|does) /.test(n.trim())){P('Present Simple dalam kalimat tanya','Do/Does + subjek + kata kerja dasar?','Do dipakai untuk I/you/we/they, Does untuk he/she/it. Kata kerja utama tetap bentuk dasar.');tenseDone=true}
+  }
+  if(!skipTense&&!tenseDone){
+    const pv=t.find((w,i)=>i>0&&(GI.v2.has(w)||/^[a-z]{3,}ed$/.test(w))&&!/^(need|indeed|speed|feed|bleed|seed|weed|breed|proceed|succeed|exceed|hundred|red|bed|sled|shed|embed|reed|steed)$/.test(w)&&!/^(was|were)$/.test(w)&&!(GI.v3.has(w)&&/^(a|an|the|my|your|his|her|our|their)$/.test(t[t.indexOf(w)-1]||'')));
+    const when=(n.match(/ (yesterday|last (night|week|month|year|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|ago|this morning|just now|in 20\d\d|when i was) /)||[])[0];
+    if(pv&&!/ to /.test(' '+t[t.indexOf(pv)-1]+' ')){P('Past Simple (lampau)','subjek + kata kerja bentuk-2 (V2)','Kejadian yang sudah selesai di masa lalu memakai kata kerja bentuk lampau ("'+pv+'")'+(when?'. Penanda waktu: "'+when.trim()+'"':'')+'. Kata kerja beraturan ditambah -ed, yang tidak beraturan harus dihafal.');tenseDone=true}
+    else if(/ (was|were) /.test(n)&&kind!=='yn'){P('Past Simple dari to be','I/he/she/it was; you/we/they were','Was dan were adalah bentuk lampau dari am/is/are, dipakai untuk keadaan atau sifat di masa lalu.');tenseDone=true}
+    else if(kind==='yn'&&/^(was|were) /.test(n.trim())){P('Tanya lampau dengan to be','Was/Were + subjek + ... ?','Pada kalimat tanya, was/were dipindah ke depan subjek.');tenseDone=true}
+  }
+  if(!skipTense&&!tenseDone){
+    if(/^ there (is|are) /.test(n)||/ there (is|are) /.test(n)){P('There is / There are (ada)','There is + tunggal / There are + jamak','Dipakai untuk menyatakan sesuatu ada di suatu tempat. Pilih is untuk satu benda atau benda tak terhitung, are untuk lebih dari satu.');tenseDone=true}
+    else if(/ (am|is|are) /.test(n)){
+      const m=n.match(/ (i|you|he|she|it|we|they|this|that|there) (am|is|are) /);
+      P('Present Simple dengan to be','I am · he/she/it is · you/we/they are','To be dipakai untuk menyatakan identitas, keadaan, sifat, atau tempat'+(m?' ('+m[1]+' '+m[2]+')':'')+'. Bahasa Indonesia tidak memakainya, tapi bahasa Inggris wajib.');tenseDone=true}
+    else if(kind==='yn'&&/^(is|are|am) /.test(n.trim())){P('Tanya dengan to be','Is/Are/Am + subjek + ... ?','Pada kalimat tanya, is/are/am dipindah ke depan subjek.');tenseDone=true}
+  }
+  if(!skipTense&&!tenseDone&&kind==='st'||(kind==='wh'&&!tenseDone)){
+    const sub=t[0];
+    const verb=t.find((w,i)=>i>0&&GI.v1.has(w)||/^[a-z]{3,}s$/.test(w)&&GI.v1.has(w.replace(/(es|s)$/,'')));
+    if(verb&&!tenseDone){
+      const third=/^(he|she|it)$/.test(sub)||/^[a-z]+'s$/.test(sub)||/^(my (mother|father|brother|sister|friend|teacher)|the (teacher|student|boy|girl|man|woman))$/.test(t.slice(0,3).join(' ').replace(/ [a-z]+$/,''));
+      if(/^(he|she|it)$/.test(sub)&&/s$/.test(verb))P('Present Simple (kebiasaan/fakta)','he/she/it + kata kerja + -s/-es','Untuk kebiasaan atau fakta, kata kerja diberi -s/-es kalau subjeknya orang ketiga tunggal (he, she, it). Itu sebabnya ditulis "'+verb+'".');
+      else P('Present Simple (kebiasaan/fakta)','I/you/we/they + kata kerja dasar','Dipakai untuk kebiasaan, fakta, atau hal yang berlaku umum. Subjek I/you/we/they memakai kata kerja bentuk dasar ("'+verb+'"). Penanda yang sering: always, usually, every day.');
+      tenseDone=true;
+    }
+  }
+  // ---- fitur tambahan
+  const F=[];
+  const add=(c,h,f,e)=>{if(c&&F.length<4)F.push({h,f,e})};
+  add(/ (would like|would love) /.test(n),"Would like (ingin, sopan)",'I would like (I\'d like) + benda / to + kata kerja','Lebih sopan daripada "I want". Dipakai saat memesan atau meminta sesuatu.');
+  add(/ (want|wants) to [a-z]+ /.test(n),'Want to + kata kerja','want to + kata kerja dasar','Setelah want, kata kerja kedua memakai to + bentuk dasar (infinitive).');
+  add(/ (love|like|likes|enjoy|enjoys|hate|mind|finish|stop|start) [a-z]+ing /.test(n)&&!/ to /.test(n),'Gerund (kata kerja-ing sebagai benda)','like/enjoy/love/hate/mind/finish + kata kerja-ing','Setelah kata kerja seperti like, enjoy, finish, kata kerja kedua dibuat bentuk -ing (gerund).');
+  add(/ how about [a-z]+ing /.test(n)||/ what about /.test(n),'How about / What about (menawarkan usul)','How about + kata kerja-ing / benda','Cara santai mengajukan usul atau menawarkan sesuatu.');
+  add(/ (more [a-z]+|[a-z]+er) than /.test(n),'Perbandingan (Comparative)','adjektiva-er / more + adjektiva + than','Untuk membandingkan dua hal. Kata sifat pendek ditambah -er, yang panjang memakai more, lalu diikuti than.');
+  add(/ the (most [a-z]+|[a-z]+est) /.test(n),'Superlative (paling)','the + adjektiva-est / the most + adjektiva','Untuk menyatakan yang paling di antara banyak. Selalu didahului the.');
+  add(/ as [a-z]+ as /.test(n),'Perbandingan sama (as ... as)','as + adjektiva + as','Menyatakan dua hal sama tingkatnya.');
+  add(/ too [a-z]+ /.test(n),'Too (terlalu)','too + adjektiva','Too berarti berlebihan dan biasanya bernada negatif (terlalu mahal, terlalu kecil).');
+  add(/ [a-z]+ enough /.test(n)||/ enough [a-z]+ /.test(n),'Enough (cukup)','adjektiva + enough / enough + benda','Menyatakan jumlah atau tingkat yang cukup.');
+  add(/^ if /.test(n)||/ if /.test(n),'Kalimat pengandaian (Conditional)','If + klausa, klausa hasil','If memperkenalkan syarat. Kalau syaratnya mungkin terjadi, hasilnya sering memakai will; kalau hanya pengandaian, memakai would.');
+  add(/ because /.test(n),'Because (karena)','kalimat + because + sebab','Because menyambung akibat dengan sebabnya.');
+  add(/ (but|however|although|though) /.test(n),'Kata penghubung pertentangan','kalimat + but + kalimat berlawanan','But dipakai untuk menyambung dua hal yang bertentangan.');
+  add(/ (so) /.test(n)&&!/ so (much|many|good|nice)/.test(n),'So (jadi/maka)','sebab + so + akibat','So menyambung akibat dari kalimat sebelumnya.');
+  add(/ (and|or) /.test(n)&&n.split(' ').length>6&&!F.length,'Kata sambung and / or','A and B, A or B','And untuk menambah, or untuk memilih.');
+  add(/ (when|while|before|after|until) [a-z]+ /.test(n)&&!/^ (when|where|what) /.test(n),'Klausa waktu','when/while/before/after + klausa','Kata ini menunjukkan urutan atau kapan kejadian terjadi.');
+  add(/ (who|which|that) [a-z]+ /.test(n)&&!/^ (who|which|that) /.test(n)&&/ (the|a|an) [a-z]+ (who|which|that) /.test(n),'Klausa penjelas (Relative clause)','benda/orang + who/which/that + keterangan','Who untuk orang, which untuk benda, that bisa untuk keduanya. Klausa ini menjelaskan benda atau orang di depannya.');
+  add(/ (some|any) /.test(n),'Some / Any','some (positif), any (negatif & tanya)','Some biasanya dipakai pada kalimat positif atau tawaran; any pada kalimat negatif dan pertanyaan.');
+  add(/ (a|an) [a-z]+/.test(' '+n)&&/ (a|an) /.test(n)&&!F.some(f=>/Article/.test(f.h)),'Artikel a / an','a + bunyi konsonan, an + bunyi vokal','A/an dipakai untuk benda tunggal yang belum spesifik. An dipakai kalau kata sesudahnya berbunyi vokal.');
+  add(/ at (\d|noon|night|midnight|\w+ o'clock)/.test(n),'Preposisi at untuk jam','at + jam','Jam dan waktu tepat memakai at (at seven, at noon).');
+  add(/ on (monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekends?|my birthday)/.test(n),'Preposisi on untuk hari','on + hari / tanggal','Hari dan tanggal memakai on (on Monday).');
+  add(/ in (the morning|the afternoon|the evening|january|february|march|april|may|june|july|august|september|october|november|december|20\d\d)/.test(n),'Preposisi in untuk bagian hari/bulan/tahun','in + bulan / tahun / bagian hari','Bagian hari, bulan, dan tahun memakai in (in the morning, in May).');
+  add(/ (my|your|his|her|our|their|its) [a-z]+/.test(n),'Kata ganti kepemilikan','my / your / his / her / our / their + benda','Menunjukkan benda itu milik siapa. Letaknya sebelum kata benda.');
+  add(/ (this|that|these|those) /.test(n),'Penunjuk this / that / these / those','this/these = dekat, that/those = jauh','This dan that untuk satu benda, these dan those untuk banyak benda.');
+  add(/ please /.test(n+' ')&&kind!=='imp',' Please (tolong)','... , please','Menambah please membuat permintaan terdengar sopan.');
+  add(/^ (thank you|thanks|sorry|excuse me|welcome|goodbye|bye|hello|hi|hey|good (morning|afternoon|evening|night)|see you|nice to meet|how are you|take care|you're welcome|no problem|never mind|of course|sure|okay) /.test(n+' '),'Ungkapan tetap','dihafal sebagai satu paket','Ungkapan ini sudah baku dan dipakai apa adanya sehari-hari, jadi tidak perlu dianalisis kata per kata.');
+  // ---- slang / kontraksi
+  const con=s.match(/\b(gonna|wanna|gotta|kinda|lemme|ain't|y'all|dunno)\b/i);
+  if(con){const M={gonna:'going to',wanna:'want to',gotta:'have got to',kinda:'kind of',lemme:'let me',"ain't":'am/is/are not',"y'all":'you all',dunno:"don't know"};F.unshift({h:'Bahasa gaul: '+con[1],f:con[1]+' = '+M[con[1].toLowerCase()],e:'Ini bentuk lisan yang sangat santai. Dalam tulisan formal pakai bentuk lengkapnya.'})}
+  const cs=s.match(/\b(I'm|you're|we're|they're|he's|she's|it's|that's|what's|I've|we've|they've|you've|I'll|you'll|we'll|they'll|he'll|she'll|I'd|you'd|isn't|aren't|wasn't|weren't|don't|doesn't|didn't|won't|can't|couldn't|shouldn't|wouldn't|haven't|hasn't|let's)\b/g);
+  if(cs){const u=[...new Set(cs.map(x=>x.toLowerCase()))].slice(0,3);F.push({h:'Singkatan (contraction)',f:u.join(', '),e:'Apostrof menggantikan huruf yang dihilangkan agar bicara lebih cepat, misalnya '+u[0]+' = '+giFull(u[0])+'. Lihat bagian Singkatan di Panduan.'})}
+  pts.push(...F);
+  if(!pts.length){
+    const first=t[0];
+    P('Ungkapan atau frasa pendek','dihafal sebagai satu paket','Bagian ini lebih tepat dihafal sebagai ungkapan. Perhatikan urutan katanya: subjek, kata kerja, lalu keterangan.');
+  }
+  return{s,kind,pts:pts.slice(0,6)};
+}
+function giFull(c){
+  const M={"i'm":'I am',"you're":'you are',"we're":'we are',"they're":'they are',"he's":'he is/has',"she's":'she is/has',"it's":'it is/has',"that's":'that is',"what's":'what is',"i've":'I have',"we've":'we have',"they've":'they have',"you've":'you have',"i'll":'I will',"you'll":'you will',"we'll":'we will',"they'll":'they will',"he'll":'he will',"she'll":'she will',"i'd":'I would/had',"you'd":'you would/had',"isn't":'is not',"aren't":'are not',"wasn't":'was not',"weren't":'were not',"don't":'do not',"doesn't":'does not',"didn't":'did not',"won't":'will not',"can't":'cannot',"couldn't":'could not',"shouldn't":'should not',"wouldn't":'would not',"haven't":'have not',"hasn't":'has not',"let's":'let us'};
+  return M[c]||c;
+}
+const GI_KIND={tag:'Kalimat tanya penegas',wh:'Kalimat tanya (kata tanya)',yn:'Kalimat tanya ya/tidak',ajak:'Kalimat ajakan',imp:'Kalimat perintah',ex:'Kalimat seru',st:'Kalimat pernyataan'};
+function giHtml(R){
+  if(!R)return '<p class="note">Kalimat ini tidak bisa dianalisis.</p>';
+  return R.parts.map(r=>(R.multi?`<div class="gq">“${esc(r.src)}”</div>`:'')+`<div class="gi-h"><b>${esc(GI_KIND[r.kind]||'Kalimat')}</b></div>`+r.pts.map(p=>`<div class="gp"><b>${esc(p.h.trim())}</b><code>${esc(p.f)}</code><p>${esc(p.e)}</p></div>`).join('')).join('')
+   +`<p class="gnote">Penjelasan otomatis dari pola kata dan bisa kurang tepat untuk ungkapan khusus.</p>`;
+}
+const giBtn=en=>String(en).trim().split(/\s+/).length<3||/→/.test(en)?'':`<button class="mini gib" aria-label="Info grammar" data-g="${esc(en)}" onclick="event.stopPropagation();giToggle(this)">ⓘ Grammar</button>`;
+function giToggle(b){
+  const row=b.closest('.row');if(!row)return;
+  const old=row.querySelector('.ginfo');
+  if(old){old.remove();b.classList.remove('ok');return}
+  document.querySelectorAll('.ginfo').forEach(x=>{const bb=x.parentNode&&x.parentNode.querySelector('.gib');if(bb)bb.classList.remove('ok');x.remove()});
+  const en=b.dataset.g||'',d=document.createElement('div');d.className='ginfo';
+  let h;try{h=giHtml(giExplain(en))}catch(e){h='<p class="note">Penjelasan belum bisa dibuat untuk kalimat ini.</p>'}
+  const ai=GI.ai.get(en);
+  d.innerHTML=h+`<div class="acts"><button class="mini" onclick="event.stopPropagation();giAI(this)">🤖 Jelaskan lebih detail (AI)</button></div><div class="gai">${ai?giAiHtml(ai):''}</div>`;
+  d.dataset.g=en;row.appendChild(d);b.classList.add('ok');
+}
+const giAiHtml=t=>String(t).split(/\n+/).filter(Boolean).map(l=>`<p>${esc(l)}</p>`).join('');
+async function giAI(btn){
+  const d=btn.closest('.ginfo');if(!d)return;const en=d.dataset.g,box=d.querySelector('.gai');
+  if(!NGC.key){box.innerHTML='<p class="note">Atur kunci Gemini dulu di menu Ngobrol, Pengaturan.</p>';return}
+  if(!navigator.onLine){box.innerHTML='<p class="note">Butuh internet.</p>';return}
+  if(GI.ai.has(en)){box.innerHTML=giAiHtml(GI.ai.get(en));return}
+  box.innerHTML='<p class="note">Menyusun penjelasan…</p>';btn.disabled=true;
+  try{
+    if(!NGC.model){const L=await ngModels();if(!L.length)throw new NgErr('Kunci ini tidak punya model Gemini yang bisa dipakai.','nomodel2');NGC.model=L[0];ngSaveC()}
+    const p='Jelaskan grammar kalimat bahasa Inggris berikut untuk mahasiswa calon guru SD di Indonesia, dalam bahasa Indonesia yang sederhana. Kalimat: "'+en.replace(/"/g,"'")+'". Format teks biasa tanpa markdown, maksimal 110 kata, 3 bagian berurutan: (1) Struktur kalimat dan rumusnya, (2) Kenapa ditulis seperti itu (tense, urutan kata, pilihan kata), (3) Satu contoh kalimat lain dengan pola sama beserta artinya.';
+    const j=await ngFetch('models/'+encodeURIComponent(NGC.model)+':generateContent',{contents:[{role:'user',parts:[{text:p}]}],generationConfig:{temperature:0.3}});
+    const c=j&&j.candidates&&j.candidates[0],t=((c&&c.content&&c.content.parts)||[]).map(x=>x.text||'').join('').replace(/[*_`#]/g,'').trim();
+    if(!t)throw new NgErr('Gemini tidak memberi jawaban. Coba lagi.','empty');
+    GI.ai.set(en,t.slice(0,1200));if(box.isConnected)box.innerHTML=giAiHtml(GI.ai.get(en));
+  }catch(e){if(box.isConnected)box.innerHTML='<p class="note">'+esc((e instanceof NgErr)?e.message:'Gagal: '+String(e&&e.message||e).slice(0,100))+'</p>'}
+  finally{btn.disabled=false}
+}
+
+function giExplain(raw){
+  const s=giPrep(raw);
+  const parts=s.split(/(?<=[.!?])\s+(?=["A-Z])/).map(x=>x.trim()).filter(x=>x.split(/\s+/).length>=2);
+  const rs=(parts.length?parts:[s]).slice(0,3).map(x=>{const r=giOne(x);if(r)r.src=x;return r}).filter(Boolean);
+  return rs.length?{multi:rs.length>1,parts:rs}:null;
+}
+
 function nMark(ref){const on=nHas(ref);document.querySelectorAll('[data-nr="'+ref+'"]').forEach(b=>{b.classList.toggle('ok',on);b.textContent=on?'✓ Di catatan':'＋ Catatan'})}
 function nBadge(){const b=document.querySelector('nav button[data-t="c"]');if(!b)return;const n=nAct().items.filter(i=>!i.done).length;b.innerHTML='Catatan'+(n?' <span class="bd">'+n+'</span>':'')}
 function nAdd(ref){
@@ -2010,7 +2229,7 @@ function sSet(k,v){SQ[k]=v;if(k==='f')SQ.n=40;sRes()}
 function sMore(){SQ.n+=40;sRes()}
 function sType(v){SQ.q=v;SQ.n=40;sRes()}
 function sCard(e){
-  return `<div class="row" style="cursor:default"><div class="rw"><b>${esc(e.en)}</b>${e.pr?` <i>(${esc(e.pr)})</i>`:''}</div><div class="r2"><span class="tag">${TL[e.t]}</span>${esc(e.x)}</div><div class="ar2">${esc(e.ar)}</div><div class="sadd">${nBtn(e.ref,'mini')}</div><button class="sp" onclick="nSay('${e.ref}')" aria-label="Dengar ${esc(e.en)}">${SPK}</button></div>`;
+  return `<div class="row" style="cursor:default"><div class="rw"><b>${esc(e.en)}</b>${e.pr?` <i>(${esc(e.pr)})</i>`:''}</div><div class="r2"><span class="tag">${TL[e.t]}</span>${esc(e.x)}</div><div class="ar2">${esc(e.ar)}</div><div class="sadd">${nBtn(e.ref,'mini')}${giBtn(e.en)}</div><button class="sp" onclick="nSay('${e.ref}')" aria-label="Dengar ${esc(e.en)}">${SPK}</button></div>`;
 }
 function sRes(){
   const box=$('#sRes');if(!box)return;
