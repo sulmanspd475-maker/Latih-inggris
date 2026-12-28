@@ -1299,8 +1299,13 @@ function wList(){
   if(!q)return items;
   return items.filter(r=>(r.en+' '+r.ar).toLowerCase().includes(q));
 }
+function wVf(en){
+  const t=(WD[W.c]&&WD[W.c].t)||'';if(!/verb/i.test(t)||/phrasal|adverb/i.test(t))return '';
+  const k=String(en).toLowerCase();const v=V.find(x=>x.v1.toLowerCase()===k)||V.find(x=>x.v1.toLowerCase()===k.replace(/ to$/,''));if(!v)return '';
+  return `<div class="r2" style="color:var(--ink)">V1 <b>${esc(v.v1)}</b> · V2 <b>${esc(v.v2)}</b> · V3 <b>${esc(v.v3)}</b></div>`;
+}
 function wRow(r){
-  return `<div class="row" style="cursor:default"><div class="rw"><b>${r.en}</b></div><div class="r2" style="color:var(--say)">${r.pr}</div><div class="ar2">${r.ar}</div><div class="sadd">${nBtn('w:'+W.c+'.'+WD[W.c].items.indexOf(r),'mini')}</div><button class="sp" onclick="nSay('w:${W.c}.${WD[W.c].items.indexOf(r)}')" aria-label="Dengar">${SPK}</button></div>`;
+  return `<div class="row" style="cursor:default"><div class="rw"><b>${r.en}</b></div><div class="r2" style="color:var(--say)">${r.pr}</div><div class="ar2">${r.ar}</div>${wVf(r.en)}<div class="sadd">${nBtn('w:'+W.c+'.'+WD[W.c].items.indexOf(r),'mini')}</div><button class="sp" onclick="nSay('w:${W.c}.${WD[W.c].items.indexOf(r)}')" aria-label="Dengar">${SPK}</button></div>`;
 }
 function rW(){
   const L=wList();
